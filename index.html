@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Battle Royale de Bolas - Multijugador Online</title>
+  
+  <!-- Carga de Firebase en el navegador sin instalar Node.js -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #0f0f17;
+      color: white;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    #leftSidebar {
+      width: 240px;
+      background-color: #181824;
+      border-right: 2px solid #2a2a3c;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    #gameContainer {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    canvas {
+      border: 3px solid #333;
+      border-radius: 50%;
+      background-color: #1a1a24;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+    }
+
+    #rightSidebar {
+      width: 320px;
+      background-color: #181824;
+      border-left: 2px solid #2a2a3c;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .panel-box {
+      background: #222233;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #33334d;
+    }
+
+    h2, h3 { margin: 0 0 8px 0; color: #e1e1e6; text-align: center; }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #444;
+      background: #12121c;
+      color: white;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-action { background-color: #1e90ff; color: white; margin-top: 5px; }
+    .btn-action:hover { background-color: #0066cc; }
+
+    .btn-ready { background-color: #2ed573; color: #000; font-size: 1.1rem; }
+    .btn-ready:hover { background-color: #26af5f; }
+    .btn-ready:disabled { background-color: #444; color: #888; cursor: not-allowed; }
+
+    .grid-fighters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .fighter-card {
+      background: #181824;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .fighter-card.selected { border-color: #ffbd2e; background: #2c2c44; }
+
+    .color-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      margin-bottom: 4px;
+    }
+
+    #statusText {
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-align: center;
+      min-height: 25px;
+    }
+
+    .bank-info {
+      font-size: 1.3rem;
+      text-align: center;
+      color: #ffbd2e;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANEL IZQUIERDO: SALA MULTIJUGADOR -->
+  <div id="leftSidebar">
+    <div class="panel-box">
+      <h3>🌐 Sala Online</h3>
+      <input type="text" id="roomCode" placeholder="Código de Sala (Ej: SALA1)" value="SALA1">
+      <button class="btn btn-action" onclick="joinRoom()">Unirse a Sala</button>
+      <div id="roomStatus" style="font-size: 0.8rem; color: #2ed573; margin-top: 5px; text-align: center;">Sin Conectar</div>
+    </div>
+
+    <div class="panel-box">
+      <h3>Jugadores Conectados</h3>
+      <ul id="playersList" style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: #aaa;">
+        <li>Conéctate a una sala...</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PANEL CENTRAL: ARENA -->
+  <div id="gameContainer">
+    <h2> Arena Multijugador Online 🎯</h2>
+    <canvas id="gameCanvas" width="480" height="480"></canvas>
+    <div id="statusText">Ingresa a una sala para comenzar...</div>
+  </div>
+
+  <!-- PANEL DERECHO: APUESTAS Y CONTROLES -->
+  <div id="rightSidebar">
+    <div class="panel-box">
+      <div>Tu Saldo / Fichas:</div>
+      <div class="bank-info">$<span id="userBank">1000</span></div>
+    </div>
+
+    <div class="panel-box">
+      <h3>Elegir Bola Ganadora</h3>
+      <div class="grid-fighters" id="fightersGrid"></div>
+    </div>
+
+    <div class="panel-box">
+      <h3>Tu Apuesta</h3>
+      <input type="number" id="betAmount" value="100" min="10" step="10">
+    </div>
+
+    <div class="panel-box">
+      <button id="btnStart" class="btn btn-ready" onclick="startOnlineGame()" disabled>¡INICIAR PELEA!</button>
+    </div>
+  </div>
+
+  <script>
+    // Configuración Pública de Firebase (Librería cliente)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDemoKeyForPublicTestingOnly12345",
+      authDomain: "battle-royale-demo.firebaseapp.com",
+      databaseURL: "https://battle-royale-demo-default-rtdb.firebaseio.com",
+      projectId: "battle-royale-demo",
+      storageBucket: "battle-royale-demo.appspot.com",
+      messagingSenderId: "1234567890",
+      appId: "1:1234567890:web:demo1234567890"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const containerRadius = 230;
+
+    let roomId = null;
+    let playerId = "Player_" + Math.floor(Math.random() * 1000);
+    let userBank = 1000;
+    let selectedFighterId = 0;
+    let gameState = 'LOBBY';
+
+    const COLOR_PALETTE = [
+      { name: 'Roja', hex: '#ff4757' },
+      { name: 'Verde', hex: '#2ed573' },
+      { name: 'Amarilla', hex: '#eccc68' },
+      { name: 'Azul', hex: '#1e90ff' },
+      { name: 'Morada', hex: '#a55eea' },
+      { name: 'Naranja', hex: '#ff7f50' },
+      { name: 'Rosa', hex: '#ff6b81' },
+      { name: 'Cyan', hex: '#00d2d3' }
+    ];
+
+    function joinRoom() {
+      roomId = document.getElementById('roomCode').value.trim();
+      if (!roomId) return;
+
+      const roomRef = db.ref('rooms/' + roomId);
+
+      // Registrar jugador en la base de datos de la sala
+      roomRef.child('players/' + playerId).set({
+        id: playerId,
+        bet: 100,
+        selectedBall: selectedFighterId
+      });
+
+      // Escuchar cambios de estado en la sala
+      roomRef.child('state').on('value', snapshot => {
+        const state = snapshot.val();
+        if (state === 'PLAYING') {
+          gameState = 'PLAYING';
+          document.getElementById('statusText').textContent = "⚔️ ¡Pelea Online en curso!";
+        }
+      });
+
+      // Escuchar lista de jugadores conectados
+      roomRef.child('players').on('value', snapshot => {
+        const players = snapshot.val() || {};
+        const list = document.getElementById('playersList');
+        list.innerHTML = '';
+        Object.keys(players).forEach(pId => {
+          const li = document.createElement('li');
+          li.textContent = `👤 ${pId} (Bola: ${COLOR_PALETTE[players[pId].selectedBall].name})`;
+          list.appendChild(li);
+        });
+      });
+
+      document.getElementById('roomStatus').textContent = `Conectado a: ${roomId}`;
+      document.getElementById('btnStart').disabled = false;
+    }
+
+    function startOnlineGame() {
+      if (!roomId) return;
+      db.ref('rooms/' + roomId + '/state').set('PLAYING');
+    }
+
+    function initUI() {
+      const grid = document.getElementById('fightersGrid');
+      grid.innerHTML = '';
+      COLOR_PALETTE.forEach((color, index) => {
+        const card = document.createElement('div');
+        card.className = `fighter-card ${index === 0 ? 'selected' : ''}`;
+        card.id = `fighter-${index}`;
+        card.onclick = () => {
+          selectedFighterId = index;
+          document.querySelectorAll('.fighter-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+        };
+        card.innerHTML = `
+          <div class="color-circle" style="background: ${color.hex}"></div>
+          <small>${color.name}</small>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    initUI();
+  </script>
+</body>
+</html>
