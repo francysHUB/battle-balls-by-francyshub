@@ -4,10 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Battle Royale de Bolas - Online Multiplayer</title>
-  
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
   <style>
     * { box-sizing: border-box; }
@@ -223,7 +219,7 @@
     <div id="gameContainer">
       <h2> Arena Multijugador Online 🎯</h2>
       <canvas id="gameCanvas" width="400" height="400"></canvas>
-      <div id="statusText">Ingresa a una sala para comenzar...</div>
+      <div id="statusText">Ingresa a una sala y confirma tu apuesta para comenzar...</div>
       <div class="pot-info" id="potText">Pozo Acumulado: $0</div>
     </div>
 
@@ -241,29 +237,17 @@
 
       <div class="panel-box">
         <h3>Tu Apuesta</h3>
-        <input type="number" id="betAmount" value="100" min="10" step="10" onchange="updatePlayerChoiceInRoom()">
+        <input type="number" id="betAmount" value="100" min="10" step="10">
+        <button class="btn btn-action" style="background-color: #ff9f1a; margin-top: 5px;" onclick="confirmBet()">Confirmar / Unirse a Apuesta</button>
       </div>
 
       <div class="panel-box">
-        <button id="btnStart" class="btn btn-ready" onclick="startOnlineGame()" disabled>ESPERANDO APUESTAS...</button>
+        <button id="btnStart" class="btn btn-ready" onclick="startOnlineGame()" disabled>ESPERANDO APUESTAS IGUALES...</button>
       </div>
     </div>
   </div>
 
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyDemoKeyForPublicTestingOnly12345",
-      authDomain: "battle-royale-demo.firebaseapp.com",
-      databaseURL: "https://battle-royale-demo-default-rtdb.firebaseio.com",
-      projectId: "battle-royale-demo",
-      storageBucket: "battle-royale-demo.appspot.com",
-      messagingSenderId: "1234567890",
-      appId: "1:1234567890:web:demo1234567890"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     let centerX = canvas.width / 2;
@@ -282,7 +266,7 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    let roomId = null;
+    let roomId = "SALA1";
     let playerName = "";
     let userBank = 1000;
     let selectedFighterId = 0;
@@ -332,17 +316,15 @@
         ctx.stroke();
         ctx.closePath();
 
-        // Nombre del jugador sobre la bola
-        ctx.font = "bold 10px sans-serif";
+        ctx.font = "bold 11px sans-serif";
         ctx.fillStyle = "#ffffff";
         ctx.textAlign = "center";
-        ctx.fillText(this.ownerName, this.x, this.y - this.radius - 12);
+        ctx.fillText(this.ownerName, this.x, this.y - this.radius - 10);
 
-        // Barra de vida
         ctx.fillStyle = "rgba(255,0,0,0.6)";
-        ctx.fillRect(this.x - 14, this.y - this.radius - 8, 28, 4);
+        ctx.fillRect(this.x - 14, this.y - this.radius - 6, 28, 4);
         ctx.fillStyle = "#2ed573";
-        ctx.fillRect(this.x - 14, this.y - this.radius - 8, 28 * (this.health / 100), 4);
+        ctx.fillRect(this.x - 14, this.y - this.radius - 6, 28 * (this.health / 100), 4);
       }
 
       update() {
@@ -376,46 +358,37 @@
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appContainer').style.display = 'flex';
       initUI();
+      joinRoom();
       requestAnimationFrame(gameLoop);
     }
 
     function joinRoom() {
-      roomId = document.getElementById('roomCode').value.trim();
-      if (!roomId) return;
-
-      updatePlayerChoiceInRoom();
-
-      const roomRef = db.ref('rooms/' + roomId);
-
-      roomRef.child('state').on('value', snapshot => {
-        const state = snapshot.val();
-        gameState = state || 'LOBBY';
-        
-        if (gameState === 'PLAYING') {
-          document.getElementById('statusText').textContent = "⚔️ ¡Pelea Online en Curso!";
-          prepareMatch();
-        } else if (gameState === 'LOBBY') {
-          document.getElementById('statusText').textContent = "Esperando apostadores para iniciar...";
-        }
-      });
-
-      roomRef.child('players').on('value', snapshot => {
-        roomPlayers = snapshot.val() || {};
-        renderPlayersList();
-        validateGameStart();
-      });
-
+      roomId = document.getElementById('roomCode').value.trim() || "SALA1";
       document.getElementById('roomStatus').textContent = `Conectado a: ${roomId}`;
+      confirmBet();
+    }
+
+    function confirmBet() {
+      if (!playerName) return;
+      const betVal = parseInt(document.getElementById('betAmount').value) || 100;
+      
+      roomPlayers[playerName] = {
+        name: playerName,
+        bet: betVal,
+        selectedBall: selectedFighterId
+      };
+
+      renderPlayersList();
+      validateGameStart();
     }
 
     function renderPlayersList() {
       const list = document.getElementById('playersList');
       list.innerHTML = '';
-      const playersKeys = Object.keys(roomPlayers);
+      const playerValues = Object.values(roomPlayers);
       let totalPot = 0;
 
-      playersKeys.forEach(pKey => {
-        const p = roomPlayers[pKey];
+      playerValues.forEach(p => {
         const ballData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
         totalPot += p.bet || 0;
 
@@ -435,33 +408,22 @@
       if (playerList.length < 2) {
         btn.disabled = true;
         btn.textContent = "ESPERANDO OTRO JUGADOR...";
+        document.getElementById('statusText').textContent = "⚠️ Tu nombre ya se unió. Se necesita al menos 2 apostadores.";
         return;
       }
 
-      // Validar si las apuestas son iguales
       const firstBet = playerList[0].bet;
       const allEqual = playerList.every(p => p.bet === firstBet);
 
       if (!allEqual) {
         btn.disabled = true;
         btn.textContent = "APUESTAS DESIGUALES";
-        document.getElementById('statusText').textContent = `⚠️ Las apuestas deben ser de $${firstBet} para todos.`;
+        document.getElementById('statusText').textContent = `⚠️ Las apuestas deben ser iguales ($${firstBet}) para todos.`;
       } else {
         btn.disabled = false;
         btn.textContent = "¡INICIAR PELEA!";
-        document.getElementById('statusText').textContent = "✅ ¡Listos para la Pelea!";
+        document.getElementById('statusText').textContent = "✅ ¡Listos para iniciar la Pelea!";
       }
-    }
-
-    function updatePlayerChoiceInRoom() {
-      if (!roomId || !playerName) return;
-      const betVal = parseInt(document.getElementById('betAmount').value) || 100;
-      
-      db.ref('rooms/' + roomId + '/players/' + playerName).set({
-        name: playerName,
-        bet: betVal,
-        selectedBall: selectedFighterId
-      });
     }
 
     function selectFighter(index) {
@@ -470,12 +432,13 @@
       const activeCard = document.getElementById(`fighter-${index}`);
       if (activeCard) activeCard.classList.add('selected');
 
-      updatePlayerChoiceInRoom();
+      confirmBet();
     }
 
     function startOnlineGame() {
-      if (!roomId) return;
-      db.ref('rooms/' + roomId + '/state').set('PLAYING');
+      gameState = 'PLAYING';
+      prepareMatch();
+      document.getElementById('statusText').textContent = "⚔️ ¡Pelea en curso!";
     }
 
     function prepareMatch() {
@@ -495,15 +458,14 @@
         document.getElementById('statusText').textContent = `🏆 ¡GANASTE $${totalPot}!`;
       } else {
         userBank -= winner.bet;
-        document.getElementById('statusText').textContent = `💀 Ganó ${winner.ownerName} (${winner.name}). Perdiste $${winner.bet}`;
+        document.getElementById('statusText').textContent = `💀 Ganó ${winner.ownerName}. Perdiste $${winner.bet}`;
       }
 
       document.getElementById('userBank').textContent = userBank;
 
       setTimeout(() => {
-        if (playerName && roomId) {
-          db.ref('rooms/' + roomId + '/state').set('LOBBY');
-        }
+        gameState = 'LOBBY';
+        document.getElementById('statusText').textContent = "Esperando apostadores...";
       }, 5000);
     }
 
@@ -526,7 +488,6 @@
     function gameLoop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Arena
       ctx.beginPath();
       ctx.arc(centerX, centerY, containerRadius, 0, Math.PI * 2);
       ctx.strokeStyle = '#fff';
@@ -538,7 +499,6 @@
       if (gameState === 'PLAYING') {
         activeBalls.forEach(ball => ball.update());
 
-        // Colisiones
         for (let i = 0; i < activeBalls.length; i++) {
           for (let j = i + 1; j < activeBalls.length; j++) {
             const b1 = activeBalls[i];
@@ -562,7 +522,6 @@
           }
         }
 
-        // Determinar Ganador
         const survivors = activeBalls.filter(b => b.active);
         if (survivors.length === 1 && activeBalls.length > 1) {
           endMatch(survivors[0]);
