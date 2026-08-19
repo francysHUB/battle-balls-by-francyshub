@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Battle Royale de Bolas - Online</title>
+  <title>Battle Royale de Bolas - Online Multiplayer</title>
   
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -169,6 +169,7 @@
       text-align: center;
       margin-top: 10px;
       min-height: 25px;
+      color: #ffbd2e;
     }
 
     .bank-info {
@@ -177,11 +178,19 @@
       color: #ffbd2e;
       font-weight: bold;
     }
+
+    .pot-info {
+      font-size: 1rem;
+      text-align: center;
+      color: #2ed573;
+      margin-top: 4px;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
 
-  <!-- PANTALLA INICIAL LOGIN -->
+  <!-- PANTALLA LOGIN -->
   <div id="loginScreen">
     <div class="login-card">
       <h2>🎯 Arena de Bolas</h2>
@@ -215,6 +224,7 @@
       <h2> Arena Multijugador Online 🎯</h2>
       <canvas id="gameCanvas" width="400" height="400"></canvas>
       <div id="statusText">Ingresa a una sala para comenzar...</div>
+      <div class="pot-info" id="potText">Pozo Acumulado: $0</div>
     </div>
 
     <!-- PANEL DERECHO -->
@@ -231,17 +241,16 @@
 
       <div class="panel-box">
         <h3>Tu Apuesta</h3>
-        <input type="number" id="betAmount" value="100" min="10" step="10">
+        <input type="number" id="betAmount" value="100" min="10" step="10" onchange="updatePlayerChoiceInRoom()">
       </div>
 
       <div class="panel-box">
-        <button id="btnStart" class="btn btn-ready" onclick="startOnlineGame()" disabled>¡INICIAR PELEA!</button>
+        <button id="btnStart" class="btn btn-ready" onclick="startOnlineGame()" disabled>ESPERANDO APUESTAS...</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Configuración Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyDemoKeyForPublicTestingOnly12345",
       authDomain: "battle-royale-demo.firebaseapp.com",
@@ -278,6 +287,8 @@
     let userBank = 1000;
     let selectedFighterId = 0;
     let gameState = 'LOBBY';
+    let roomPlayers = {};
+    let activeBalls = [];
 
     const COLOR_PALETTE = [
       { name: 'Roja', hex: '#ff4757', emoji: '🔴' },
@@ -290,30 +301,24 @@
       { name: 'Cyan', hex: '#00d2d3', emoji: '🩵' }
     ];
 
-    let balls = [];
-
     class Ball {
-      constructor(id, colorInfo) {
+      constructor(id, ownerName, colorInfo, bet) {
         this.id = id;
+        this.ownerName = ownerName;
         this.name = colorInfo.name;
         this.color = colorInfo.hex;
-        this.radius = 12;
-        this.baseSpeed = 3.5;
-        this.resetPosition();
+        this.radius = 14;
+        this.baseSpeed = 3.8;
         this.health = 100;
         this.active = true;
-      }
-
-      resetPosition() {
-        const angle = (this.id / COLOR_PALETTE.length) * Math.PI * 2;
-        const spawnDist = containerRadius * 0.6;
+        this.bet = bet;
+        
+        const angle = Math.random() * Math.PI * 2;
+        const spawnDist = containerRadius * 0.5;
         this.x = centerX + Math.cos(angle) * spawnDist;
         this.y = centerY + Math.sin(angle) * spawnDist;
-        const moveAngle = Math.random() * Math.PI * 2;
-        this.vx = Math.cos(moveAngle) * this.baseSpeed;
-        this.vy = Math.sin(moveAngle) * this.baseSpeed;
-        this.health = 100;
-        this.active = true;
+        this.vx = Math.cos(angle) * this.baseSpeed;
+        this.vy = Math.sin(angle) * this.baseSpeed;
       }
 
       draw() {
@@ -322,16 +327,22 @@
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
         ctx.fillStyle = this.color;
         ctx.fill();
-        ctx.strokeStyle = (selectedFighterId === this.id) ? '#ffbd2e' : '#fff';
-        ctx.lineWidth = (selectedFighterId === this.id) ? 3 : 1;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
         ctx.stroke();
         ctx.closePath();
 
+        // Nombre del jugador sobre la bola
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.fillText(this.ownerName, this.x, this.y - this.radius - 12);
+
         // Barra de vida
-        ctx.fillStyle = "rgba(255,0,0,0.5)";
-        ctx.fillRect(this.x - 12, this.y - this.radius - 8, 24, 3);
+        ctx.fillStyle = "rgba(255,0,0,0.6)";
+        ctx.fillRect(this.x - 14, this.y - this.radius - 8, 28, 4);
         ctx.fillStyle = "#2ed573";
-        ctx.fillRect(this.x - 12, this.y - this.radius - 8, 24 * (this.health / 100), 3);
+        ctx.fillRect(this.x - 14, this.y - this.radius - 8, 28 * (this.health / 100), 4);
       }
 
       update() {
@@ -355,10 +366,6 @@
       }
     }
 
-    function initBalls() {
-      balls = COLOR_PALETTE.map((colorData, i) => new Ball(i, colorData));
-    }
-
     function registerUser() {
       const input = document.getElementById('usernameInput').value.trim();
       if (!input) {
@@ -369,7 +376,6 @@
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appContainer').style.display = 'flex';
       initUI();
-      initBalls();
       requestAnimationFrame(gameLoop);
     }
 
@@ -383,35 +389,77 @@
 
       roomRef.child('state').on('value', snapshot => {
         const state = snapshot.val();
-        if (state === 'PLAYING' && gameState !== 'PLAYING') {
-          gameState = 'PLAYING';
-          document.getElementById('statusText').textContent = "⚔️ ¡Pelea Online en curso!";
+        gameState = state || 'LOBBY';
+        
+        if (gameState === 'PLAYING') {
+          document.getElementById('statusText').textContent = "⚔️ ¡Pelea Online en Curso!";
+          prepareMatch();
+        } else if (gameState === 'LOBBY') {
+          document.getElementById('statusText').textContent = "Esperando apostadores para iniciar...";
         }
       });
 
       roomRef.child('players').on('value', snapshot => {
-        const players = snapshot.val() || {};
-        const list = document.getElementById('playersList');
-        list.innerHTML = '';
-        Object.keys(players).forEach(pKey => {
-          const p = players[pKey];
-          const ballData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
-          const li = document.createElement('li');
-          li.style.padding = "4px 0";
-          li.innerHTML = `👤 <strong>${p.name}</strong> ${ballData.emoji}`;
-          list.appendChild(li);
-        });
+        roomPlayers = snapshot.val() || {};
+        renderPlayersList();
+        validateGameStart();
       });
 
       document.getElementById('roomStatus').textContent = `Conectado a: ${roomId}`;
-      document.getElementById('btnStart').disabled = false;
+    }
+
+    function renderPlayersList() {
+      const list = document.getElementById('playersList');
+      list.innerHTML = '';
+      const playersKeys = Object.keys(roomPlayers);
+      let totalPot = 0;
+
+      playersKeys.forEach(pKey => {
+        const p = roomPlayers[pKey];
+        const ballData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
+        totalPot += p.bet || 0;
+
+        const li = document.createElement('li');
+        li.style.padding = "4px 0";
+        li.innerHTML = `👤 <strong>${p.name}</strong> ${ballData.emoji} ($${p.bet})`;
+        list.appendChild(li);
+      });
+
+      document.getElementById('potText').textContent = `Pozo Acumulado: $${totalPot}`;
+    }
+
+    function validateGameStart() {
+      const btn = document.getElementById('btnStart');
+      const playerList = Object.values(roomPlayers);
+
+      if (playerList.length < 2) {
+        btn.disabled = true;
+        btn.textContent = "ESPERANDO OTRO JUGADOR...";
+        return;
+      }
+
+      // Validar si las apuestas son iguales
+      const firstBet = playerList[0].bet;
+      const allEqual = playerList.every(p => p.bet === firstBet);
+
+      if (!allEqual) {
+        btn.disabled = true;
+        btn.textContent = "APUESTAS DESIGUALES";
+        document.getElementById('statusText').textContent = `⚠️ Las apuestas deben ser de $${firstBet} para todos.`;
+      } else {
+        btn.disabled = false;
+        btn.textContent = "¡INICIAR PELEA!";
+        document.getElementById('statusText').textContent = "✅ ¡Listos para la Pelea!";
+      }
     }
 
     function updatePlayerChoiceInRoom() {
       if (!roomId || !playerName) return;
+      const betVal = parseInt(document.getElementById('betAmount').value) || 100;
+      
       db.ref('rooms/' + roomId + '/players/' + playerName).set({
         name: playerName,
-        bet: parseInt(document.getElementById('betAmount').value) || 100,
+        bet: betVal,
         selectedBall: selectedFighterId
       });
     }
@@ -428,6 +476,35 @@
     function startOnlineGame() {
       if (!roomId) return;
       db.ref('rooms/' + roomId + '/state').set('PLAYING');
+    }
+
+    function prepareMatch() {
+      activeBalls = [];
+      Object.values(roomPlayers).forEach(p => {
+        const colorData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
+        activeBalls.push(new Ball(p.selectedBall, p.name, colorData, p.bet));
+      });
+    }
+
+    function endMatch(winner) {
+      gameState = 'FINISHED';
+      const totalPot = activeBalls.reduce((acc, b) => acc + b.bet, 0);
+
+      if (winner.ownerName === playerName) {
+        userBank += totalPot - winner.bet;
+        document.getElementById('statusText').textContent = `🏆 ¡GANASTE $${totalPot}!`;
+      } else {
+        userBank -= winner.bet;
+        document.getElementById('statusText').textContent = `💀 Ganó ${winner.ownerName} (${winner.name}). Perdiste $${winner.bet}`;
+      }
+
+      document.getElementById('userBank').textContent = userBank;
+
+      setTimeout(() => {
+        if (playerName && roomId) {
+          db.ref('rooms/' + roomId + '/state').set('LOBBY');
+        }
+      }, 5000);
     }
 
     function initUI() {
@@ -449,7 +526,7 @@
     function gameLoop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Dibujar arena
+      // Arena
       ctx.beginPath();
       ctx.arc(centerX, centerY, containerRadius, 0, Math.PI * 2);
       ctx.strokeStyle = '#fff';
@@ -459,13 +536,13 @@
       ctx.fill();
 
       if (gameState === 'PLAYING') {
-        balls.forEach(ball => ball.update());
+        activeBalls.forEach(ball => ball.update());
 
-        // Colisiones entre bolas
-        for (let i = 0; i < balls.length; i++) {
-          for (let j = i + 1; j < balls.length; j++) {
-            const b1 = balls[i];
-            const b2 = balls[j];
+        // Colisiones
+        for (let i = 0; i < activeBalls.length; i++) {
+          for (let j = i + 1; j < activeBalls.length; j++) {
+            const b1 = activeBalls[i];
+            const b2 = activeBalls[j];
             if (!b1.active || !b2.active) continue;
 
             const dx = b2.x - b1.x;
@@ -473,20 +550,26 @@
             const dist = Math.sqrt(dx * dx + dy * dy);
 
             if (dist < b1.radius + b2.radius) {
-              b1.health -= 5;
-              b2.health -= 5;
+              b1.health -= 2;
+              b2.health -= 2;
+
               if (b1.health <= 0) b1.active = false;
               if (b2.health <= 0) b2.active = false;
 
-              // Rebote simple
               b1.vx *= -1; b1.vy *= -1;
               b2.vx *= -1; b2.vy *= -1;
             }
           }
         }
+
+        // Determinar Ganador
+        const survivors = activeBalls.filter(b => b.active);
+        if (survivors.length === 1 && activeBalls.length > 1) {
+          endMatch(survivors[0]);
+        }
       }
 
-      balls.forEach(ball => ball.draw());
+      activeBalls.forEach(ball => ball.draw());
 
       requestAnimationFrame(gameLoop);
     }
