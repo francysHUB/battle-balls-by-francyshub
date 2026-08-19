@@ -42,6 +42,14 @@
       box-shadow: 0 0 20px rgba(0,0,0,0.8);
     }
 
+    .login-card label {
+      display: block;
+      text-align: left;
+      font-size: 0.85rem;
+      color: #aaa;
+      margin: 10px 0 4px 2px;
+    }
+
     #appContainer {
       display: none;
       flex-direction: column;
@@ -69,7 +77,7 @@
     }
 
     @media (min-width: 850px) {
-      #leftSidebar { width: 250px; }
+      #leftSidebar { width: 280px; }
       #rightSidebar { width: 300px; }
     }
 
@@ -182,17 +190,55 @@
       margin-top: 4px;
       font-weight: bold;
     }
+
+    /* ESTILO PARA NOMBRES EN SECUENCIA/FILA */
+    .players-sequence-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: flex-start;
+      margin-top: 8px;
+      padding: 4px;
+      background: #181824;
+      border-radius: 8px;
+      min-height: 40px;
+    }
+
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #2a2a3d;
+      border: 1px solid #444466;
+      border-radius: 15px;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      color: #fff;
+    }
+
+    .player-chip .order-num {
+      font-size: 0.75rem;
+      color: #ffbd2e;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
 
-  <!-- PANTALLA LOGIN -->
+  <!-- PANTALLA DE LOGIN / SALA -->
   <div id="loginScreen">
     <div class="login-card">
       <h2>🎯 Arena de Bolas</h2>
-      <p style="font-size: 0.9rem; color: #aaa;">Ingresa tu nombre para comenzar</p>
+      <p style="font-size: 0.85rem; color: #aaa; margin-bottom: 15px;">Ingresa tus datos para unirte o crear una sala</p>
+      
+      <label for="usernameInput">Tu Nombre:</label>
       <input type="text" id="usernameInput" placeholder="Ej: Menganito" maxlength="15">
-      <button class="btn btn-ready" onclick="registerUser()">INICIAR</button>
+      
+      <label for="roomInput">Nombre de la Sala:</label>
+      <input type="text" id="roomInput" placeholder="Ej: SALA1" value="SALA1" maxlength="15">
+
+      <button class="btn btn-ready" style="margin-top: 15px;" onclick="registerAndJoin()">ENTRAR A LA SALA</button>
     </div>
   </div>
 
@@ -201,17 +247,16 @@
     <!-- PANEL IZQUIERDO -->
     <div id="leftSidebar">
       <div class="panel-box">
-        <h3>🌐 Sala Online</h3>
-        <input type="text" id="roomCode" placeholder="Código de Sala" value="SALA1">
-        <button class="btn btn-action" onclick="joinRoom()">Unirse a Sala</button>
-        <div id="roomStatus" style="font-size: 0.85rem; color: #2ed573; margin-top: 5px; text-align: center;">Sin Conectar</div>
+        <h3>🌐 Sala Actual</h3>
+        <div id="roomStatus" style="font-size: 1.1rem; color: #2ed573; text-align: center; font-weight: bold;">---</div>
       </div>
 
       <div class="panel-box">
         <h3>Jugadores Conectados</h3>
-        <ul id="playersList" style="list-style: none; padding: 0; margin: 0; font-size: 0.9rem; color: #aaa;">
-          <li>Conéctate a una sala...</li>
-        </ul>
+        <div style="font-size: 0.75rem; color: #aaa; text-align: center; margin-bottom: 4px;">Secuencia de unión (1° al Último):</div>
+        <div id="playersSequence" class="players-sequence-container">
+          <span style="font-size: 0.8rem; color: #666; width: 100%; text-align: center;">Cargando...</span>
+        </div>
       </div>
     </div>
 
@@ -219,7 +264,7 @@
     <div id="gameContainer">
       <h2> Arena Multijugador Online 🎯</h2>
       <canvas id="gameCanvas" width="400" height="400"></canvas>
-      <div id="statusText">Ingresa a una sala y confirma tu apuesta para comenzar...</div>
+      <div id="statusText">Ajusta tu apuesta e inicia la pelea...</div>
       <div class="pot-info" id="potText">Pozo Acumulado: $0</div>
     </div>
 
@@ -238,7 +283,7 @@
       <div class="panel-box">
         <h3>Tu Apuesta</h3>
         <input type="number" id="betAmount" value="100" min="10" step="10">
-        <button class="btn btn-action" style="background-color: #ff9f1a; margin-top: 5px;" onclick="confirmBet()">Confirmar / Unirse a Apuesta</button>
+        <button class="btn btn-action" style="background-color: #ff9f1a; margin-top: 5px;" onclick="confirmBet()">Actualizar Apuesta</button>
       </div>
 
       <div class="panel-box">
@@ -266,12 +311,12 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    let roomId = "SALA1";
+    let roomId = "";
     let playerName = "";
     let userBank = 1000;
     let selectedFighterId = 0;
     let gameState = 'LOBBY';
-    let roomPlayers = {};
+    let roomPlayers = []; // Guardaremos en un array para mantener estricto el orden de llegada
     let activeBalls = [];
 
     const COLOR_PALETTE = [
@@ -286,7 +331,7 @@
     ];
 
     class Ball {
-      constructor(id, ownerName, colorInfo, bet) {
+      constructor(id, ownerName, colorInfo, bet, spawnAngle) {
         this.id = id;
         this.ownerName = ownerName;
         this.name = colorInfo.name;
@@ -297,12 +342,15 @@
         this.active = true;
         this.bet = bet;
         
-        const angle = Math.random() * Math.PI * 2;
-        const spawnDist = containerRadius * 0.5;
-        this.x = centerX + Math.cos(angle) * spawnDist;
-        this.y = centerY + Math.sin(angle) * spawnDist;
-        this.vx = Math.cos(angle) * this.baseSpeed;
-        this.vy = Math.sin(angle) * this.baseSpeed;
+        // Colocar la bola cerca del extremo del círculo en el ángulo asignado
+        const spawnDist = containerRadius - this.radius - 8;
+        this.x = centerX + Math.cos(spawnAngle) * spawnDist;
+        this.y = centerY + Math.sin(spawnAngle) * spawnDist;
+
+        // Dirección inicial apuntando hacia el centro
+        const toCenterAngle = Math.atan2(centerY - this.y, centerX - this.x);
+        this.vx = Math.cos(toCenterAngle) * this.baseSpeed;
+        this.vy = Math.sin(toCenterAngle) * this.baseSpeed;
       }
 
       draw() {
@@ -348,54 +396,77 @@
       }
     }
 
-    function registerUser() {
-      const input = document.getElementById('usernameInput').value.trim();
-      if (!input) {
-        alert("Por favor escribe un nombre.");
+    function registerAndJoin() {
+      const nameVal = document.getElementById('usernameInput').value.trim();
+      const roomVal = document.getElementById('roomInput').value.trim();
+
+      if (!nameVal) {
+        alert("Por favor escribe tu nombre.");
         return;
       }
-      playerName = input;
+
+      if (!roomVal) {
+        alert("Por favor escribe el nombre de la sala.");
+        return;
+      }
+
+      playerName = nameVal;
+      roomId = roomVal.toUpperCase();
+
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appContainer').style.display = 'flex';
+      document.getElementById('roomStatus').textContent = roomId;
+
       initUI();
-      joinRoom();
+      confirmBet();
       requestAnimationFrame(gameLoop);
     }
 
-    function joinRoom() {
-      roomId = document.getElementById('roomCode').value.trim() || "SALA1";
-      document.getElementById('roomStatus').textContent = `Conectado a: ${roomId}`;
-      confirmBet();
-    }
-
     function confirmBet() {
-      if (!playerName) return;
+      if (!playerName || !roomId) return;
       const betVal = parseInt(document.getElementById('betAmount').value) || 100;
       
-      roomPlayers[playerName] = {
+      const existingPlayerIndex = roomPlayers.findIndex(p => p.name === playerName);
+      
+      const playerData = {
         name: playerName,
         bet: betVal,
         selectedBall: selectedFighterId
       };
+
+      if (existingPlayerIndex !== -1) {
+        roomPlayers[existingPlayerIndex] = playerData;
+      } else {
+        roomPlayers.push(playerData);
+      }
 
       renderPlayersList();
       validateGameStart();
     }
 
     function renderPlayersList() {
-      const list = document.getElementById('playersList');
-      list.innerHTML = '';
-      const playerValues = Object.values(roomPlayers);
+      const container = document.getElementById('playersSequence');
+      container.innerHTML = '';
       let totalPot = 0;
 
-      playerValues.forEach(p => {
+      if (roomPlayers.length === 0) {
+        container.innerHTML = '<span style="font-size: 0.8rem; color: #666; width: 100%; text-align: center;">Sin jugadores</span>';
+        return;
+      }
+
+      roomPlayers.forEach((p, index) => {
         const ballData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
         totalPot += p.bet || 0;
 
-        const li = document.createElement('li');
-        li.style.padding = "4px 0";
-        li.innerHTML = `👤 <strong>${p.name}</strong> ${ballData.emoji} ($${p.bet})`;
-        list.appendChild(li);
+        const chip = document.createElement('div');
+        chip.className = 'player-chip';
+        chip.innerHTML = `
+          <span class="order-num">#${index + 1}</span>
+          <strong>${p.name}</strong>
+          <span>${ballData.emoji}</span>
+          <span style="color: #2ed573;">($${p.bet})</span>
+        `;
+        container.appendChild(chip);
       });
 
       document.getElementById('potText').textContent = `Pozo Acumulado: $${totalPot}`;
@@ -403,17 +474,16 @@
 
     function validateGameStart() {
       const btn = document.getElementById('btnStart');
-      const playerList = Object.values(roomPlayers);
 
-      if (playerList.length < 2) {
+      if (roomPlayers.length < 2) {
         btn.disabled = true;
         btn.textContent = "ESPERANDO OTRO JUGADOR...";
-        document.getElementById('statusText').textContent = "⚠️ Tu nombre ya se unió. Se necesita al menos 2 apostadores.";
+        document.getElementById('statusText').textContent = "⚠️ Se necesita al menos otro jugador en la sala.";
         return;
       }
 
-      const firstBet = playerList[0].bet;
-      const allEqual = playerList.every(p => p.bet === firstBet);
+      const firstBet = roomPlayers[0].bet;
+      const allEqual = roomPlayers.every(p => p.bet === firstBet);
 
       if (!allEqual) {
         btn.disabled = true;
@@ -443,9 +513,16 @@
 
     function prepareMatch() {
       activeBalls = [];
-      Object.values(roomPlayers).forEach(p => {
+      const totalPlayers = roomPlayers.length;
+
+      roomPlayers.forEach((p, index) => {
         const colorData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
-        activeBalls.push(new Ball(p.selectedBall, p.name, colorData, p.bet));
+        
+        // Calcular el ángulo para ubicarlos en extremos opuestos (180 grados de diferencia para 2 jugadores)
+        const angleStep = (Math.PI * 2) / totalPlayers;
+        const spawnAngle = index * angleStep;
+
+        activeBalls.push(new Ball(p.selectedBall, p.name, colorData, p.bet, spawnAngle));
       });
     }
 
