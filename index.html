@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Battle Royale de Bolas - Multijugador Online</title>
+  <title>Battle Royale de Bolas - Online</title>
   
-  <!-- Carga de Firebase en el navegador -->
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
@@ -23,7 +23,6 @@
       overflow-x: hidden;
     }
 
-    /* pantalla de inicio de nombre */
     #loginScreen {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -48,7 +47,7 @@
     }
 
     #appContainer {
-      display: none; /* Se activa tras ingresar el nombre */
+      display: none;
       flex-direction: column;
       width: 100%;
       max-width: 1200px;
@@ -182,23 +181,23 @@
 </head>
 <body>
 
-  <!-- PANTALLA DE INGRESO DE NOMBRE -->
+  <!-- PANTALLA INICIAL LOGIN -->
   <div id="loginScreen">
     <div class="login-card">
       <h2>🎯 Arena de Bolas</h2>
-      <p style="font-size: 0.9rem; color: #aaa;">Ingresa tu nombre para jugar online</p>
+      <p style="font-size: 0.9rem; color: #aaa;">Ingresa tu nombre para comenzar</p>
       <input type="text" id="usernameInput" placeholder="Ej: Menganito" maxlength="15">
       <button class="btn btn-ready" onclick="registerUser()">INICIAR</button>
     </div>
   </div>
 
-  <!-- INTERFAZ PRINCIPAL -->
+  <!-- APLICACIÓN PRINCIPAL -->
   <div id="appContainer">
-    <!-- PANEL IZQUIERDO: SALA MULTIJUGADOR -->
+    <!-- PANEL IZQUIERDO -->
     <div id="leftSidebar">
       <div class="panel-box">
         <h3>🌐 Sala Online</h3>
-        <input type="text" id="roomCode" placeholder="Código de Sala (Ej: SALA1)" value="SALA1">
+        <input type="text" id="roomCode" placeholder="Código de Sala" value="SALA1">
         <button class="btn btn-action" onclick="joinRoom()">Unirse a Sala</button>
         <div id="roomStatus" style="font-size: 0.85rem; color: #2ed573; margin-top: 5px; text-align: center;">Sin Conectar</div>
       </div>
@@ -211,14 +210,14 @@
       </div>
     </div>
 
-    <!-- PANEL CENTRAL: ARENA -->
+    <!-- ARENA -->
     <div id="gameContainer">
       <h2> Arena Multijugador Online 🎯</h2>
       <canvas id="gameCanvas" width="400" height="400"></canvas>
       <div id="statusText">Ingresa a una sala para comenzar...</div>
     </div>
 
-    <!-- PANEL DERECHO: APUESTAS Y CONTROLES -->
+    <!-- PANEL DERECHO -->
     <div id="rightSidebar">
       <div class="panel-box">
         <div>Tu Saldo / Fichas:</div>
@@ -242,6 +241,7 @@
   </div>
 
   <script>
+    // Configuración Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyDemoKeyForPublicTestingOnly12345",
       authDomain: "battle-royale-demo.firebaseapp.com",
@@ -257,12 +257,18 @@
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    let centerX = canvas.width / 2;
+    let centerY = canvas.height / 2;
+    let containerRadius = 180;
 
     function resizeCanvas() {
       const screenWidth = window.innerWidth;
-      const size = Math.min(screenWidth - 30, 440);
+      const size = Math.min(screenWidth - 30, 420);
       canvas.width = size;
       canvas.height = size;
+      centerX = canvas.width / 2;
+      centerY = canvas.height / 2;
+      containerRadius = (size / 2) - 15;
     }
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
@@ -284,6 +290,75 @@
       { name: 'Cyan', hex: '#00d2d3', emoji: '🩵' }
     ];
 
+    let balls = [];
+
+    class Ball {
+      constructor(id, colorInfo) {
+        this.id = id;
+        this.name = colorInfo.name;
+        this.color = colorInfo.hex;
+        this.radius = 12;
+        this.baseSpeed = 3.5;
+        this.resetPosition();
+        this.health = 100;
+        this.active = true;
+      }
+
+      resetPosition() {
+        const angle = (this.id / COLOR_PALETTE.length) * Math.PI * 2;
+        const spawnDist = containerRadius * 0.6;
+        this.x = centerX + Math.cos(angle) * spawnDist;
+        this.y = centerY + Math.sin(angle) * spawnDist;
+        const moveAngle = Math.random() * Math.PI * 2;
+        this.vx = Math.cos(moveAngle) * this.baseSpeed;
+        this.vy = Math.sin(moveAngle) * this.baseSpeed;
+        this.health = 100;
+        this.active = true;
+      }
+
+      draw() {
+        if (!this.active) return;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.strokeStyle = (selectedFighterId === this.id) ? '#ffbd2e' : '#fff';
+        ctx.lineWidth = (selectedFighterId === this.id) ? 3 : 1;
+        ctx.stroke();
+        ctx.closePath();
+
+        // Barra de vida
+        ctx.fillStyle = "rgba(255,0,0,0.5)";
+        ctx.fillRect(this.x - 12, this.y - this.radius - 8, 24, 3);
+        ctx.fillStyle = "#2ed573";
+        ctx.fillRect(this.x - 12, this.y - this.radius - 8, 24 * (this.health / 100), 3);
+      }
+
+      update() {
+        if (!this.active) return;
+        this.x += this.vx;
+        this.y += this.vy;
+
+        const dx = this.x - centerX;
+        const dy = this.y - centerY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance + this.radius >= containerRadius) {
+          const nx = dx / distance;
+          const ny = dy / distance;
+          const dotProduct = this.vx * nx + this.vy * ny;
+          this.vx -= 2 * dotProduct * nx;
+          this.vy -= 2 * dotProduct * ny;
+          this.x = centerX + nx * (containerRadius - this.radius - 1);
+          this.y = centerY + ny * (containerRadius - this.radius - 1);
+        }
+      }
+    }
+
+    function initBalls() {
+      balls = COLOR_PALETTE.map((colorData, i) => new Ball(i, colorData));
+    }
+
     function registerUser() {
       const input = document.getElementById('usernameInput').value.trim();
       if (!input) {
@@ -294,6 +369,8 @@
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appContainer').style.display = 'flex';
       initUI();
+      initBalls();
+      requestAnimationFrame(gameLoop);
     }
 
     function joinRoom() {
@@ -306,13 +383,12 @@
 
       roomRef.child('state').on('value', snapshot => {
         const state = snapshot.val();
-        if (state === 'PLAYING') {
+        if (state === 'PLAYING' && gameState !== 'PLAYING') {
           gameState = 'PLAYING';
           document.getElementById('statusText').textContent = "⚔️ ¡Pelea Online en curso!";
         }
       });
 
-      // Renderizar jugadores con el emoji del color de su bola
       roomRef.child('players').on('value', snapshot => {
         const players = snapshot.val() || {};
         const list = document.getElementById('playersList');
@@ -368,6 +444,51 @@
         `;
         grid.appendChild(card);
       });
+    }
+
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Dibujar arena
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, containerRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#14141e';
+      ctx.fill();
+
+      if (gameState === 'PLAYING') {
+        balls.forEach(ball => ball.update());
+
+        // Colisiones entre bolas
+        for (let i = 0; i < balls.length; i++) {
+          for (let j = i + 1; j < balls.length; j++) {
+            const b1 = balls[i];
+            const b2 = balls[j];
+            if (!b1.active || !b2.active) continue;
+
+            const dx = b2.x - b1.x;
+            const dy = b2.y - b1.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < b1.radius + b2.radius) {
+              b1.health -= 5;
+              b2.health -= 5;
+              if (b1.health <= 0) b1.active = false;
+              if (b2.health <= 0) b2.active = false;
+
+              // Rebote simple
+              b1.vx *= -1; b1.vy *= -1;
+              b2.vx *= -1; b2.vy *= -1;
+            }
+          }
+        }
+      }
+
+      balls.forEach(ball => ball.draw());
+
+      requestAnimationFrame(gameLoop);
     }
   </script>
 </body>
