@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Battle Royale de Bolas - Multijugador Online</title>
   
-  <!-- Carga de Firebase en el navegador sin instalar Node.js -->
+  <!-- Carga de Firebase en el navegador -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
@@ -15,21 +15,67 @@
       background-color: #0f0f17;
       color: white;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      display: flex;
-      height: 100vh;
       margin: 0;
-      overflow: hidden;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    #leftSidebar {
-      width: 240px;
-      background-color: #181824;
-      border-right: 2px solid #2a2a3c;
-      padding: 15px;
+    /* pantalla de inicio de nombre */
+    #loginScreen {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #0f0f17;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: #181824;
+      border: 2px solid #33334d;
+      padding: 25px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.8);
+    }
+
+    #appContainer {
+      display: none; /* Se activa tras ingresar el nombre */
+      flex-direction: column;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px;
+      gap: 15px;
+    }
+
+    @media (min-width: 850px) {
+      #appContainer {
+        flex-direction: row;
+        align-items: flex-start;
+        height: 100vh;
+        padding: 15px;
+      }
+    }
+
+    #leftSidebar, #rightSidebar {
+      width: 100%;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      overflow-y: auto;
+    }
+
+    @media (min-width: 850px) {
+      #leftSidebar { width: 250px; }
+      #rightSidebar { width: 300px; }
     }
 
     #gameContainer {
@@ -38,25 +84,17 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      position: relative;
+      width: 100%;
     }
 
     canvas {
       border: 3px solid #333;
       border-radius: 50%;
       background-color: #1a1a24;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
-    }
-
-    #rightSidebar {
-      width: 320px;
-      background-color: #181824;
-      border-left: 2px solid #2a2a3c;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+      max-width: 100%;
+      height: auto;
+      touch-action: none;
     }
 
     .panel-box {
@@ -67,21 +105,22 @@
     }
 
     h2, h3 { margin: 0 0 8px 0; color: #e1e1e6; text-align: center; }
+    h2 { font-size: 1.3rem; }
 
     input[type="text"], input[type="number"] {
       width: 100%;
-      padding: 8px;
+      padding: 10px;
       border-radius: 5px;
       border: 1px solid #444;
       background: #12121c;
       color: white;
-      font-size: 0.9rem;
-      margin-bottom: 5px;
+      font-size: 1rem;
+      margin-bottom: 8px;
     }
 
     .btn {
       width: 100%;
-      padding: 10px;
+      padding: 12px;
       border: none;
       border-radius: 6px;
       font-size: 1rem;
@@ -108,7 +147,7 @@
       background: #181824;
       border: 2px solid transparent;
       border-radius: 8px;
-      padding: 6px;
+      padding: 8px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -119,16 +158,17 @@
     .fighter-card.selected { border-color: #ffbd2e; background: #2c2c44; }
 
     .color-circle {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       margin-bottom: 4px;
     }
 
     #statusText {
-      font-size: 1.1rem;
+      font-size: 1rem;
       font-weight: bold;
       text-align: center;
+      margin-top: 10px;
       min-height: 25px;
     }
 
@@ -142,54 +182,66 @@
 </head>
 <body>
 
-  <!-- PANEL IZQUIERDO: SALA MULTIJUGADOR -->
-  <div id="leftSidebar">
-    <div class="panel-box">
-      <h3>🌐 Sala Online</h3>
-      <input type="text" id="roomCode" placeholder="Código de Sala (Ej: SALA1)" value="SALA1">
-      <button class="btn btn-action" onclick="joinRoom()">Unirse a Sala</button>
-      <div id="roomStatus" style="font-size: 0.8rem; color: #2ed573; margin-top: 5px; text-align: center;">Sin Conectar</div>
-    </div>
-
-    <div class="panel-box">
-      <h3>Jugadores Conectados</h3>
-      <ul id="playersList" style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: #aaa;">
-        <li>Conéctate a una sala...</li>
-      </ul>
+  <!-- PANTALLA DE INGRESO DE NOMBRE -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h2>🎯 Arena de Bolas</h2>
+      <p style="font-size: 0.9rem; color: #aaa;">Ingresa tu nombre para jugar online</p>
+      <input type="text" id="usernameInput" placeholder="Ej: Menganito" maxlength="15">
+      <button class="btn btn-ready" onclick="registerUser()">INICIAR</button>
     </div>
   </div>
 
-  <!-- PANEL CENTRAL: ARENA -->
-  <div id="gameContainer">
-    <h2> Arena Multijugador Online 🎯</h2>
-    <canvas id="gameCanvas" width="480" height="480"></canvas>
-    <div id="statusText">Ingresa a una sala para comenzar...</div>
-  </div>
+  <!-- INTERFAZ PRINCIPAL -->
+  <div id="appContainer">
+    <!-- PANEL IZQUIERDO: SALA MULTIJUGADOR -->
+    <div id="leftSidebar">
+      <div class="panel-box">
+        <h3>🌐 Sala Online</h3>
+        <input type="text" id="roomCode" placeholder="Código de Sala (Ej: SALA1)" value="SALA1">
+        <button class="btn btn-action" onclick="joinRoom()">Unirse a Sala</button>
+        <div id="roomStatus" style="font-size: 0.85rem; color: #2ed573; margin-top: 5px; text-align: center;">Sin Conectar</div>
+      </div>
 
-  <!-- PANEL DERECHO: APUESTAS Y CONTROLES -->
-  <div id="rightSidebar">
-    <div class="panel-box">
-      <div>Tu Saldo / Fichas:</div>
-      <div class="bank-info">$<span id="userBank">1000</span></div>
+      <div class="panel-box">
+        <h3>Jugadores Conectados</h3>
+        <ul id="playersList" style="list-style: none; padding: 0; margin: 0; font-size: 0.9rem; color: #aaa;">
+          <li>Conéctate a una sala...</li>
+        </ul>
+      </div>
     </div>
 
-    <div class="panel-box">
-      <h3>Elegir Bola Ganadora</h3>
-      <div class="grid-fighters" id="fightersGrid"></div>
+    <!-- PANEL CENTRAL: ARENA -->
+    <div id="gameContainer">
+      <h2> Arena Multijugador Online 🎯</h2>
+      <canvas id="gameCanvas" width="400" height="400"></canvas>
+      <div id="statusText">Ingresa a una sala para comenzar...</div>
     </div>
 
-    <div class="panel-box">
-      <h3>Tu Apuesta</h3>
-      <input type="number" id="betAmount" value="100" min="10" step="10">
-    </div>
+    <!-- PANEL DERECHO: APUESTAS Y CONTROLES -->
+    <div id="rightSidebar">
+      <div class="panel-box">
+        <div>Tu Saldo / Fichas:</div>
+        <div class="bank-info">$<span id="userBank">1000</span></div>
+      </div>
 
-    <div class="panel-box">
-      <button id="btnStart" class="btn btn-ready" onclick="startOnlineGame()" disabled>¡INICIAR PELEA!</button>
+      <div class="panel-box">
+        <h3>Elegir Bola Ganadora</h3>
+        <div class="grid-fighters" id="fightersGrid"></div>
+      </div>
+
+      <div class="panel-box">
+        <h3>Tu Apuesta</h3>
+        <input type="number" id="betAmount" value="100" min="10" step="10">
+      </div>
+
+      <div class="panel-box">
+        <button id="btnStart" class="btn btn-ready" onclick="startOnlineGame()" disabled>¡INICIAR PELEA!</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // Configuración Pública de Firebase (Librería cliente)
     const firebaseConfig = {
       apiKey: "AIzaSyDemoKeyForPublicTestingOnly12345",
       authDomain: "battle-royale-demo.firebaseapp.com",
@@ -205,41 +257,53 @@
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
-    const containerRadius = 230;
+
+    function resizeCanvas() {
+      const screenWidth = window.innerWidth;
+      const size = Math.min(screenWidth - 30, 440);
+      canvas.width = size;
+      canvas.height = size;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
 
     let roomId = null;
-    let playerId = "Player_" + Math.floor(Math.random() * 1000);
+    let playerName = "";
     let userBank = 1000;
     let selectedFighterId = 0;
     let gameState = 'LOBBY';
 
     const COLOR_PALETTE = [
-      { name: 'Roja', hex: '#ff4757' },
-      { name: 'Verde', hex: '#2ed573' },
-      { name: 'Amarilla', hex: '#eccc68' },
-      { name: 'Azul', hex: '#1e90ff' },
-      { name: 'Morada', hex: '#a55eea' },
-      { name: 'Naranja', hex: '#ff7f50' },
-      { name: 'Rosa', hex: '#ff6b81' },
-      { name: 'Cyan', hex: '#00d2d3' }
+      { name: 'Roja', hex: '#ff4757', emoji: '🔴' },
+      { name: 'Verde', hex: '#2ed573', emoji: '🟢' },
+      { name: 'Amarilla', hex: '#eccc68', emoji: '🟡' },
+      { name: 'Azul', hex: '#1e90ff', emoji: '🔵' },
+      { name: 'Morada', hex: '#a55eea', emoji: '🟣' },
+      { name: 'Naranja', hex: '#ff7f50', emoji: '🟠' },
+      { name: 'Rosa', hex: '#ff6b81', emoji: '🩷' },
+      { name: 'Cyan', hex: '#00d2d3', emoji: '🩵' }
     ];
+
+    function registerUser() {
+      const input = document.getElementById('usernameInput').value.trim();
+      if (!input) {
+        alert("Por favor escribe un nombre.");
+        return;
+      }
+      playerName = input;
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appContainer').style.display = 'flex';
+      initUI();
+    }
 
     function joinRoom() {
       roomId = document.getElementById('roomCode').value.trim();
       if (!roomId) return;
 
+      updatePlayerChoiceInRoom();
+
       const roomRef = db.ref('rooms/' + roomId);
 
-      // Registrar jugador en la base de datos de la sala
-      roomRef.child('players/' + playerId).set({
-        id: playerId,
-        bet: 100,
-        selectedBall: selectedFighterId
-      });
-
-      // Escuchar cambios de estado en la sala
       roomRef.child('state').on('value', snapshot => {
         const state = snapshot.val();
         if (state === 'PLAYING') {
@@ -248,20 +312,41 @@
         }
       });
 
-      // Escuchar lista de jugadores conectados
+      // Renderizar jugadores con el emoji del color de su bola
       roomRef.child('players').on('value', snapshot => {
         const players = snapshot.val() || {};
         const list = document.getElementById('playersList');
         list.innerHTML = '';
-        Object.keys(players).forEach(pId => {
+        Object.keys(players).forEach(pKey => {
+          const p = players[pKey];
+          const ballData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
           const li = document.createElement('li');
-          li.textContent = `👤 ${pId} (Bola: ${COLOR_PALETTE[players[pId].selectedBall].name})`;
+          li.style.padding = "4px 0";
+          li.innerHTML = `👤 <strong>${p.name}</strong> ${ballData.emoji}`;
           list.appendChild(li);
         });
       });
 
       document.getElementById('roomStatus').textContent = `Conectado a: ${roomId}`;
       document.getElementById('btnStart').disabled = false;
+    }
+
+    function updatePlayerChoiceInRoom() {
+      if (!roomId || !playerName) return;
+      db.ref('rooms/' + roomId + '/players/' + playerName).set({
+        name: playerName,
+        bet: parseInt(document.getElementById('betAmount').value) || 100,
+        selectedBall: selectedFighterId
+      });
+    }
+
+    function selectFighter(index) {
+      selectedFighterId = index;
+      document.querySelectorAll('.fighter-card').forEach(c => c.classList.remove('selected'));
+      const activeCard = document.getElementById(`fighter-${index}`);
+      if (activeCard) activeCard.classList.add('selected');
+
+      updatePlayerChoiceInRoom();
     }
 
     function startOnlineGame() {
@@ -276,11 +361,7 @@
         const card = document.createElement('div');
         card.className = `fighter-card ${index === 0 ? 'selected' : ''}`;
         card.id = `fighter-${index}`;
-        card.onclick = () => {
-          selectedFighterId = index;
-          document.querySelectorAll('.fighter-card').forEach(c => c.classList.remove('selected'));
-          card.classList.add('selected');
-        };
+        card.onclick = () => selectFighter(index);
         card.innerHTML = `
           <div class="color-circle" style="background: ${color.hex}"></div>
           <small>${color.name}</small>
@@ -288,8 +369,6 @@
         grid.appendChild(card);
       });
     }
-
-    initUI();
   </script>
 </body>
 </html>
