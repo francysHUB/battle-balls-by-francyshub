@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Battle Royale de Bolas - Multiplayer Real</title>
+  <title>Battle Royale de Bolas</title>
 
-  <!-- Cargar SDKs de Firebase -->
+  <!-- SDKs de Firebase (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 
   <style>
     * { box-sizing: border-box; }
@@ -19,47 +20,70 @@
       display: flex; flex-direction: column;
       min-height: 100vh; overflow-x: hidden;
     }
+
     #loginScreen {
       position: fixed; top: 0; left: 0; right: 0; bottom: 0;
       background-color: #0f0f17; z-index: 999;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center; padding: 20px;
     }
+
     .login-card {
       background: #181824; border: 2px solid #33334d;
       padding: 25px; border-radius: 12px; width: 100%;
       max-width: 380px; text-align: center;
       box-shadow: 0 0 20px rgba(0,0,0,0.8);
     }
-    .login-card label { display: block; text-align: left; font-size: 0.85rem; color: #aaa; margin: 10px 0 4px 2px; }
+
+    .login-card label { display: block; text-align: left; font-size: 0.85rem; color: #aaa; margin: 8px 0 2px 2px; }
+
+    .mode-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+
+    .tab-btn {
+      flex: 1; padding: 8px; border: 1px solid #444; background: #12121c; color: #aaa; border-radius: 6px; cursor: pointer; font-weight: bold;
+    }
+
+    .tab-btn.active { background: #1e90ff; color: #fff; border-color: #1e90ff; }
+
+    .auth-toggle {
+      font-size: 0.85rem; color: #ffbd2e; text-decoration: underline; cursor: pointer; margin-top: 10px; display: inline-block;
+    }
+
     #appContainer {
       display: none; flex-direction: column; width: 100%;
       max-width: 1200px; margin: 0 auto; padding: 10px; gap: 15px;
     }
+
     @media (min-width: 850px) {
       #appContainer { flex-direction: row; align-items: flex-start; height: 100vh; padding: 15px; }
       #leftSidebar { width: 280px; }
       #rightSidebar { width: 300px; }
     }
+
     #leftSidebar, #rightSidebar { width: 100%; display: flex; flex-direction: column; gap: 12px; }
     #gameContainer { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+
     canvas {
       border: 3px solid #333; border-radius: 50%;
       background-color: #1a1a24; box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
       max-width: 100%; height: auto; touch-action: none;
     }
+
     .panel-box { background: #222233; padding: 12px; border-radius: 10px; border: 1px solid #33334d; }
     h2, h3 { margin: 0 0 8px 0; color: #e1e1e6; text-align: center; }
     h2 { font-size: 1.3rem; }
-    input[type="text"], input[type="number"] {
+
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"] {
       width: 100%; padding: 10px; border-radius: 5px;
       border: 1px solid #444; background: #12121c; color: white;
-      font-size: 1rem; margin-bottom: 8px;
+      font-size: 0.95rem; margin-bottom: 6px;
     }
+
     .btn { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; }
     .btn-action { background-color: #1e90ff; color: white; margin-top: 5px; }
     .btn-ready { background-color: #2ed573; color: #000; font-size: 1.1rem; }
     .btn-ready:disabled { background-color: #444; color: #888; cursor: not-allowed; }
+
     .grid-fighters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
     .fighter-card {
       background: #181824; border: 2px solid transparent;
@@ -71,6 +95,7 @@
     #statusText { font-size: 1rem; font-weight: bold; text-align: center; margin-top: 10px; min-height: 25px; color: #ffbd2e; }
     .bank-info { font-size: 1.3rem; text-align: center; color: #ffbd2e; font-weight: bold; }
     .pot-info { font-size: 1rem; text-align: center; color: #2ed573; margin-top: 4px; font-weight: bold; }
+
     .players-sequence-container {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
       justify-content: flex-start; margin-top: 8px; padding: 4px;
@@ -86,19 +111,54 @@
 </head>
 <body>
 
-  <!-- PANTALLA DE LOGIN -->
+  <!-- PANTALLA DE LOGIN / REGISTRO / OFFLINE -->
   <div id="loginScreen">
     <div class="login-card">
       <h2>🎯 Arena de Bolas</h2>
-      <p style="font-size: 0.85rem; color: #aaa; margin-bottom: 15px;">Ingresa tus datos para unirte o crear una sala</p>
-      
-      <label for="usernameInput">Tu Nombre:</label>
-      <input type="text" id="usernameInput" placeholder="Ej: Menganito" maxlength="15">
-      
-      <label for="roomInput">Nombre de la Sala:</label>
-      <input type="text" id="roomInput" placeholder="Ej: SALA1" value="SALA1" maxlength="15">
+      <div class="mode-tabs">
+        <button id="tabOnline" class="tab-btn active" onclick="switchMode('online')">🌐 ONLINE</button>
+        <button id="tabOffline" class="tab-btn" onclick="switchMode('offline')">🎮 OFFLINE</button>
+      </div>
 
-      <button class="btn btn-ready" style="margin-top: 15px;" onclick="registerAndJoin()">ENTRAR A LA SALA</button>
+      <!-- FORMULARIO ONLINE -->
+      <div id="onlineForm">
+        <div id="loginFields">
+          <label for="emailInput">Correo Electrónico:</label>
+          <input type="email" id="emailInput" placeholder="usuario@ejemplo.com">
+          
+          <label for="passwordInput">Contraseña:</label>
+          <input type="password" id="passwordInput" placeholder="••••••••">
+
+          <label for="roomInput">Sala a Unirse:</label>
+          <input type="text" id="roomInput" placeholder="Ej: SALA1" value="SALA1" maxlength="15">
+
+          <button class="btn btn-ready" style="margin-top: 10px;" onclick="handleLogin()">INICIAR SESIÓN Y ENTRAR</button>
+          <span class="auth-toggle" onclick="toggleAuthMode(true)">¿No tienes cuenta? Regístrate aquí</span>
+        </div>
+
+        <div id="registerFields" style="display: none;">
+          <label for="regUsername">Nombre de Jugador:</label>
+          <input type="text" id="regUsername" placeholder="Ej: Menganito" maxlength="15">
+
+          <label for="regEmail">Correo Electrónico:</label>
+          <input type="email" id="regEmail" placeholder="usuario@ejemplo.com">
+          
+          <label for="regPassword">Contraseña (Mínimo 6 caracteres):</label>
+          <input type="password" id="regPassword" placeholder="••••••••">
+
+          <label for="regRoomInput">Sala a Unirse:</label>
+          <input type="text" id="regRoomInput" placeholder="Ej: SALA1" value="SALA1" maxlength="15">
+
+          <button class="btn btn-ready" style="margin-top: 10px;" onclick="handleRegister()">CREAR CUENTA Y ENTRAR</button>
+          <span class="auth-toggle" onclick="toggleAuthMode(false)">¿Ya tienes cuenta? Inicia sesión</span>
+        </div>
+      </div>
+
+      <!-- FORMULARIO OFFLINE -->
+      <div id="offlineForm" style="display: none;">
+        <p style="font-size: 0.85rem; color: #aaa; margin: 15px 0;">Modo libre local. Sin cuentas ni apuestas, solo coloca bolas y juega.</p>
+        <button class="btn btn-ready" onclick="enterOffline()">ENTRAR OFFLINE</button>
+      </div>
     </div>
   </div>
 
@@ -106,53 +166,59 @@
   <div id="appContainer">
     <div id="leftSidebar">
       <div class="panel-box">
-        <h3>🌐 Sala Actual</h3>
+        <h3>🌐 Modo / Sala</h3>
         <div id="roomStatus" style="font-size: 1.1rem; color: #2ed573; text-align: center; font-weight: bold;">---</div>
       </div>
 
       <div class="panel-box">
-        <h3>Jugadores Conectados</h3>
-        <div style="font-size: 0.75rem; color: #aaa; text-align: center; margin-bottom: 4px;">Secuencia de unión:</div>
+        <h3 id="sequenceTitle">Bolas / Jugadores</h3>
         <div id="playersSequence" class="players-sequence-container">
-          <span style="font-size: 0.8rem; color: #666; width: 100%; text-align: center;">Cargando...</span>
+          <span style="font-size: 0.8rem; color: #666; width: 100%; text-align: center;">Ninguna bola añadida</span>
         </div>
       </div>
     </div>
 
     <div id="gameContainer">
-      <h2> Arena Multijugador Online 🎯</h2>
+      <h2> Arena de Bolas 🎯</h2>
       <canvas id="gameCanvas" width="400" height="400"></canvas>
-      <div id="statusText">Ajusta tu apuesta e inicia la pelea...</div>
-      <div class="pot-info" id="potText">Pozo Acumulado: $0</div>
+      <div id="statusText">Añade bolas e inicia la pelea...</div>
+      <div class="pot-info" id="potText" style="display: none;">Pozo Acumulado: $0</div>
     </div>
 
     <div id="rightSidebar">
-      <div class="panel-box">
+      <div class="panel-box" id="bankPanel">
         <div>Tu Saldo / Fichas:</div>
         <div class="bank-info">$<span id="userBank">1000</span></div>
       </div>
 
       <div class="panel-box">
-        <h3>Elegir Bola Ganadora</h3>
+        <h3>Seleccionar Color</h3>
         <div class="grid-fighters" id="fightersGrid"></div>
       </div>
 
-      <div class="panel-box">
+      <!-- CONTROLES OFFLINE -->
+      <div class="panel-box" id="offlineControls" style="display: none;">
+        <label for="ballNameInput" style="font-size:0.8rem; color:#aaa;">Nombre de Bola:</label>
+        <input type="text" id="ballNameInput" placeholder="Bola 1" value="Bola 1">
+        <button class="btn btn-action" onclick="addOfflineBall()">+ AGREGAR BOLA</button>
+        <button class="btn btn-action" style="background-color: #ff4757; margin-top: 5px;" onclick="clearOfflineBalls()">LIMPIAR ARENA</button>
+      </div>
+
+      <!-- CONTROLES ONLINE -->
+      <div class="panel-box" id="onlineBetPanel">
         <h3>Tu Apuesta</h3>
         <input type="number" id="betAmount" value="100" min="10" step="10">
         <button class="btn btn-action" style="background-color: #ff9f1a; margin-top: 5px;" onclick="confirmBet()">Actualizar Apuesta</button>
       </div>
 
       <div class="panel-box">
-        <button id="btnStart" class="btn btn-ready" onclick="startOnlineGame()" disabled>ESPERANDO OTRO JUGADOR...</button>
+        <button id="btnStart" class="btn btn-ready" onclick="startGame()">¡INICIAR PELEA!</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ----------------------------------------------------
-    // DATOS DE FIREBASE VINCULADOS A TU PROYECTO
-    // ----------------------------------------------------
+    // REEMPLAZA LOS DATOS DE ESTE OBJETO CON TUS CLAVES DE FIREBASE
     const firebaseConfig = {
       apiKey: "AIzaSyAh-HP7ZdOw5_b9e6OJcyiLJlFFoh42TYI", 
       authDomain: "battle-balls-by-francyshub.firebaseapp.com",
@@ -163,6 +229,7 @@
 
     firebase.initializeApp(firebaseConfig);
     const database = firebase.database();
+    const auth = firebase.auth();
 
     // VARIABLES DEL JUEGO
     const canvas = document.getElementById('gameCanvas');
@@ -180,12 +247,14 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
+    let isOnlineMode = true;
     let roomId = "";
     let playerName = "";
     let userBank = 1000;
     let selectedFighterId = 0;
     let gameState = 'LOBBY';
     let roomPlayers = [];
+    let offlineBallsList = [];
     let activeBalls = [];
 
     const COLOR_PALETTE = [
@@ -208,7 +277,7 @@
         this.baseSpeed = 3.8;
         this.health = 100;
         this.active = true;
-        this.bet = bet;
+        this.bet = bet || 0;
         
         const spawnDist = containerRadius - this.radius - 8;
         this.x = centerX + Math.cos(spawnAngle) * spawnDist;
@@ -252,21 +321,81 @@
       }
     }
 
-    function registerAndJoin() {
-      const nameVal = document.getElementById('usernameInput').value.trim();
-      const roomVal = document.getElementById('roomInput').value.trim();
+    function switchMode(mode) {
+      if (mode === 'online') {
+        isOnlineMode = true;
+        document.getElementById('tabOnline').classList.add('active');
+        document.getElementById('tabOffline').classList.remove('active');
+        document.getElementById('onlineForm').style.display = 'block';
+        document.getElementById('offlineForm').style.display = 'none';
+      } else {
+        isOnlineMode = false;
+        document.getElementById('tabOffline').classList.add('active');
+        document.getElementById('tabOnline').classList.remove('active');
+        document.getElementById('offlineForm').style.display = 'block';
+        document.getElementById('onlineForm').style.display = 'none';
+      }
+    }
 
-      if (!nameVal || !roomVal) {
-        alert("Completa tu nombre y el código de sala.");
+    function toggleAuthMode(showRegister) {
+      document.getElementById('loginFields').style.display = showRegister ? 'none' : 'block';
+      document.getElementById('registerFields').style.display = showRegister ? 'block' : 'none';
+    }
+
+    function handleRegister() {
+      const name = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPassword').value.trim();
+      const room = document.getElementById('regRoomInput').value.trim();
+
+      if (!name || !email || !pass || !room) {
+        alert("Completa todos los campos para registrarte.");
         return;
       }
 
-      playerName = nameVal;
-      roomId = roomVal.toUpperCase();
+      auth.createUserWithEmailAndPassword(email, pass)
+        .then((userCredential) => {
+          return userCredential.user.updateProfile({ displayName: name });
+        })
+        .then(() => {
+          playerName = name;
+          roomId = room.toUpperCase();
+          launchOnlineApp();
+        })
+        .catch((error) => {
+          alert("Error al registrarse: " + error.message);
+        });
+    }
 
+    function handleLogin() {
+      const email = document.getElementById('emailInput').value.trim();
+      const pass = document.getElementById('passwordInput').value.trim();
+      const room = document.getElementById('roomInput').value.trim();
+
+      if (!email || !pass || !room) {
+        alert("Ingresa correo, contraseña y sala.");
+        return;
+      }
+
+      auth.signInWithEmailAndPassword(email, pass)
+        .then((userCredential) => {
+          playerName = userCredential.user.displayName || email.split('@')[0];
+          roomId = room.toUpperCase();
+          launchOnlineApp();
+        })
+        .catch((error) => {
+          alert("Error al iniciar sesión: " + error.message);
+        });
+    }
+
+    function launchOnlineApp() {
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appContainer').style.display = 'flex';
-      document.getElementById('roomStatus').textContent = roomId;
+      document.getElementById('roomStatus').textContent = `ONLINE: ${roomId}`;
+      document.getElementById('potText').style.display = 'block';
+      document.getElementById('bankPanel').style.display = 'block';
+      document.getElementById('onlineBetPanel').style.display = 'block';
+      document.getElementById('offlineControls').style.display = 'none';
 
       initUI();
       listenToRoomChanges();
@@ -274,8 +403,43 @@
       requestAnimationFrame(gameLoop);
     }
 
+    function enterOffline() {
+      isOnlineMode = false;
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appContainer').style.display = 'flex';
+      document.getElementById('roomStatus').textContent = "MODO OFFLINE";
+      document.getElementById('potText').style.display = 'none';
+      document.getElementById('bankPanel').style.display = 'none';
+      document.getElementById('onlineBetPanel').style.display = 'none';
+      document.getElementById('offlineControls').style.display = 'block';
+
+      initUI();
+      renderPlayersList();
+      validateGameStart();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function addOfflineBall() {
+      const name = document.getElementById('ballNameInput').value.trim() || `Bola ${offlineBallsList.length + 1}`;
+      offlineBallsList.push({
+        name: name,
+        selectedBall: selectedFighterId,
+        bet: 0
+      });
+      document.getElementById('ballNameInput').value = `Bola ${offlineBallsList.length + 2}`;
+      renderPlayersList();
+      validateGameStart();
+    }
+
+    function clearOfflineBalls() {
+      offlineBallsList = [];
+      activeBalls = [];
+      renderPlayersList();
+      validateGameStart();
+    }
+
     function confirmBet() {
-      if (!playerName || !roomId) return;
+      if (!isOnlineMode || !playerName || !roomId) return;
       const betVal = parseInt(document.getElementById('betAmount').value) || 100;
 
       database.ref(`rooms/${roomId}/players/${playerName}`).set({
@@ -310,14 +474,15 @@
     function renderPlayersList() {
       const container = document.getElementById('playersSequence');
       container.innerHTML = '';
-      let totalPot = 0;
+      const list = isOnlineMode ? roomPlayers : offlineBallsList;
 
-      if (roomPlayers.length === 0) {
-        container.innerHTML = '<span style="font-size: 0.8rem; color: #666; width: 100%; text-align: center;">Sin jugadores</span>';
+      if (list.length === 0) {
+        container.innerHTML = '<span style="font-size: 0.8rem; color: #666; width: 100%; text-align: center;">Sin elementos</span>';
         return;
       }
 
-      roomPlayers.forEach((p, index) => {
+      let totalPot = 0;
+      list.forEach((p, index) => {
         const ballData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
         totalPot += p.bet || 0;
 
@@ -327,55 +492,67 @@
           <span class="order-num">#${index + 1}</span>
           <strong>${p.name}</strong>
           <span>${ballData.emoji}</span>
-          <span style="color: #2ed573;">($${p.bet})</span>
+          ${isOnlineMode ? `<span style="color: #2ed573;">($${p.bet})</span>` : ''}
         `;
         container.appendChild(chip);
       });
 
-      document.getElementById('potText').textContent = `Pozo Acumulado: $${totalPot}`;
+      if (isOnlineMode) {
+        document.getElementById('potText').textContent = `Pozo Acumulado: $${totalPot}`;
+      }
     }
 
     function validateGameStart() {
       const btn = document.getElementById('btnStart');
 
-      if (roomPlayers.length < 2) {
-        btn.disabled = true;
-        btn.textContent = "ESPERANDO OTRO JUGADOR...";
-        document.getElementById('statusText').textContent = "⚠️ Esperando que otro teléfono/PC se una a esta sala.";
-        return;
-      }
+      if (isOnlineMode) {
+        if (roomPlayers.length < 2) {
+          btn.disabled = true;
+          btn.textContent = "ESPERANDO OTRO JUGADOR...";
+          document.getElementById('statusText').textContent = "⚠️ Necesitas otro jugador en la sala.";
+          return;
+        }
 
-      const firstBet = roomPlayers[0].bet;
-      const allEqual = roomPlayers.every(p => p.bet === firstBet);
+        const firstBet = roomPlayers[0].bet;
+        const allEqual = roomPlayers.every(p => p.bet === firstBet);
 
-      if (!allEqual) {
-        btn.disabled = true;
-        btn.textContent = "APUESTAS DESIGUALES";
-        document.getElementById('statusText').textContent = `⚠️ Todas las apuestas deben ser de $${firstBet}.`;
+        if (!allEqual) {
+          btn.disabled = true;
+          btn.textContent = "APUESTAS DESIGUALES";
+          document.getElementById('statusText').textContent = `⚠️ Todas las apuestas deben ser de $${firstBet}.`;
+        } else {
+          btn.disabled = false;
+          btn.textContent = "¡INICIAR PELEA!";
+          document.getElementById('statusText').textContent = "✅ ¡Listos para iniciar!";
+        }
       } else {
-        btn.disabled = false;
-        btn.textContent = "¡INICIAR PELEA!";
-        document.getElementById('statusText').textContent = "✅ ¡Conectados! Haz clic para iniciar.";
+        if (offlineBallsList.length < 2) {
+          btn.disabled = true;
+          btn.textContent = "AÑADE AL MENOS 2 BOLAS";
+          document.getElementById('statusText').textContent = "⚠️ Agrega 2 o más bolas para comenzar.";
+        } else {
+          btn.disabled = false;
+          btn.textContent = "¡INICIAR PELEA OFFLINE!";
+          document.getElementById('statusText').textContent = "✅ Bolas listas para pelear.";
+        }
       }
     }
 
-    function selectFighter(index) {
-      selectedFighterId = index;
-      document.querySelectorAll('.fighter-card').forEach(c => c.classList.remove('selected'));
-      const activeCard = document.getElementById(`fighter-${index}`);
-      if (activeCard) activeCard.classList.add('selected');
-      confirmBet();
-    }
-
-    function startOnlineGame() {
-      database.ref(`rooms/${roomId}/gameState`).set('PLAYING');
+    function startGame() {
+      if (isOnlineMode) {
+        database.ref(`rooms/${roomId}/gameState`).set('PLAYING');
+      } else {
+        gameState = 'PLAYING';
+        prepareMatch();
+      }
     }
 
     function prepareMatch() {
       activeBalls = [];
-      const totalPlayers = roomPlayers.length;
+      const list = isOnlineMode ? roomPlayers : offlineBallsList;
+      const totalPlayers = list.length;
 
-      roomPlayers.forEach((p, index) => {
+      list.forEach((p, index) => {
         const colorData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
         const angleStep = (Math.PI * 2) / totalPlayers;
         const spawnAngle = index * angleStep;
@@ -387,23 +564,38 @@
 
     function endMatch(winner) {
       gameState = 'FINISHED';
-      const totalPot = activeBalls.reduce((acc, b) => acc + b.bet, 0);
 
-      if (winner.ownerName === playerName) {
-        userBank += totalPot - winner.bet;
-        document.getElementById('statusText').textContent = `🏆 ¡GANASTE $${totalPot}!`;
+      if (isOnlineMode) {
+        const totalPot = activeBalls.reduce((acc, b) => acc + b.bet, 0);
+        if (winner.ownerName === playerName) {
+          userBank += totalPot - winner.bet;
+          document.getElementById('statusText').textContent = `🏆 ¡GANASTE $${totalPot}!`;
+        } else {
+          userBank -= winner.bet;
+          document.getElementById('statusText').textContent = `💀 Ganó ${winner.ownerName}. Perdiste $${winner.bet}`;
+        }
+        document.getElementById('userBank').textContent = userBank;
+
+        setTimeout(() => {
+          gameState = 'LOBBY';
+          database.ref(`rooms/${roomId}/gameState`).set('LOBBY');
+          document.getElementById('statusText').textContent = "Esperando apuestas...";
+        }, 5000);
       } else {
-        userBank -= winner.bet;
-        document.getElementById('statusText').textContent = `💀 Ganó ${winner.ownerName}. Perdiste $${winner.bet}`;
+        document.getElementById('statusText').textContent = `🏆 ¡Ganó ${winner.ownerName}!`;
+        setTimeout(() => {
+          gameState = 'LOBBY';
+          document.getElementById('statusText').textContent = "Añade bolas e inicia la pelea...";
+        }, 4000);
       }
+    }
 
-      document.getElementById('userBank').textContent = userBank;
-
-      setTimeout(() => {
-        gameState = 'LOBBY';
-        database.ref(`rooms/${roomId}/gameState`).set('LOBBY');
-        document.getElementById('statusText').textContent = "Esperando apuestas...";
-      }, 5000);
+    function selectFighter(index) {
+      selectedFighterId = index;
+      document.querySelectorAll('.fighter-card').forEach(c => c.classList.remove('selected'));
+      const activeCard = document.getElementById(`fighter-${index}`);
+      if (activeCard) activeCard.classList.add('selected');
+      if (isOnlineMode) confirmBet();
     }
 
     function initUI() {
