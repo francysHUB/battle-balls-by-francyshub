@@ -241,7 +241,7 @@
     let currentBet = 0;
     let gameState = 'LOBBY';
 
-    let totalBallsCount = 2; // Por defecto inicia en 1v1 (2 bolas)
+    let totalBallsCount = 2;
 
     const COLOR_PALETTE = [
       { name: 'Roja', hex: '#ff4757' },
@@ -521,14 +521,15 @@
         else if (this.currentWeapon === 'bow') {
           const arrowTypes = ['fire', 'ice', 'toxic'];
           let arrowIndex = 0;
+          const targetBall = this.target;
 
           const arrowInterval = setInterval(() => {
-            if (!this.active || arrowIndex >= 3 || !this.target || !this.target.active) {
+            if (!this.active || arrowIndex >= 3 || !targetBall || !targetBall.active) {
               clearInterval(arrowInterval);
               return;
             }
 
-            const currentAngle = Math.atan2(this.target.y - this.y, this.target.x - this.x) + (Math.random() - 0.5) * 0.15;
+            const currentAngle = Math.atan2(targetBall.y - this.y, targetBall.x - this.x) + (Math.random() - 0.5) * 0.15;
             arrows.push(new BouncingArrow(
               this.x + Math.cos(currentAngle) * this.radius,
               this.y + Math.sin(currentAngle) * this.radius,
