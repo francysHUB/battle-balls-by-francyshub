@@ -1,3 +1,9 @@
+¡Disculpa la confusión! Aquí tienes el código completo actualizado con todas las mejoras juntas:
+ * Vida aumentada a 200 para cada jugador (antes 100).
+ * Arena más grande (radio ampliado a 315) para dar más espacio de maniobra.
+ * Colisiones físicas entre bolas para que reboten al chocar.
+ * Estelas de movimiento y ritmo de combate acelerado.
+Puedes copiar este bloque de código directamente en tu archivo HTML:
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1256,7 +1262,7 @@ function preparePlayers(){
         Math.sin(direction) *
         p.speed;
 
-      p.health=200; // Reset con vida completa alta
+      p.health=200;
 
       p.alive=true;
 
@@ -1882,7 +1888,7 @@ function updateWeaponsForPlayers(dt){
 
         p.aiming=true;
 
-        p.aimTimer=1.0; // Tiempo equilibrado para apuntar
+        p.aimTimer=1.0;
 
         p.target=target;
 
@@ -2747,3 +2753,4 @@ resizeCanvas();
 
 </body>
 </html>
+
