@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Battle Royale de Bolas - Selección de Modo</title>
+  <title>Battle Royale Avanzado - Armas Físicas Dynamicas</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -168,7 +168,6 @@
 </head>
 <body>
 
-  <!-- PANEL IZQUIERDO: SELECCIÓN DE MODO DE BOLA -->
   <div id="leftSidebar">
     <h3>Modo de Juego</h3>
     <button class="mode-btn selected" id="mode-2" onclick="setMode(2)">1v1 <span>(2 Bolas)</span></button>
@@ -176,18 +175,16 @@
     <button class="mode-btn" id="mode-4" onclick="setMode(4)">1v3 <span>(4 Bolas)</span></button>
     <button class="mode-btn" id="mode-5" onclick="setMode(5)">1v4 <span>(5 Bolas)</span></button>
     <button class="mode-btn" id="mode-6" onclick="setMode(6)">1v5 <span>(6 Bolas)</span></button>
-    <button class="mode-btn" id="mode-7" onclick="setMode(7)">1v6 <span>(7 Bolas)</span></button>
+    <button class="mode-btn" id="mode-7" onclick="setMode(7)">1v7 <span>(7 Bolas)</span></button>
     <button class="mode-btn" id="mode-8" onclick="setMode(8)">1v7 <span>(8 Bolas)</span></button>
   </div>
 
-  <!-- PANEL CENTRAL: ARENA -->
   <div id="gameContainer">
     <h2> Arena de Combate Multi-Armas 🎯</h2>
     <canvas id="gameCanvas" width="480" height="480"></canvas>
     <div id="statusText"> Elige un modo y realiza tu apuesta...</div>
   </div>
 
-  <!-- PANEL DERECHO: APUESTAS Y CONTROLES -->
   <div id="rightSidebar">
     <div class="panel-box">
       <div>Tu Saldo / Fichas:</div>
@@ -208,18 +205,14 @@
     </div>
 
     <div class="panel-box">
-      <h3>Armas & Efectos</h3>
+      <h3>Armas & Efectos Visuales</h3>
       <div class="legend">
-        <div>🔪 Cuchillo</div>
-        <div>🔫 Pistola</div>
-        <div>💥 Escopeta</div>
-        <div>⚡ Subfusil</div>
-        <div>🏹 Arco Element.</div>
-        <div>🛡️ Escudo</div>
-        <div>➕ Grande</div>
-        <div>➖ Pequeño</div>
-        <div>⏩ Rápido</div>
-        <div>⏪ Lento</div>
+        <div>⚔️ Espada Fís.</div>
+        <div>🔫 Pistola HD</div>
+        <div>💥 Escopeta 2C</div>
+        <div>⚡ SMG Rápido</div>
+        <div>🏹 Arco Arco</div>
+        <div>🛡️ Escudo Campo</div>
       </div>
     </div>
 
@@ -240,7 +233,6 @@
     let selectedFighterId = null;
     let currentBet = 0;
     let gameState = 'LOBBY';
-
     let totalBallsCount = 2;
 
     const COLOR_PALETTE = [
@@ -255,22 +247,76 @@
     ];
 
     const ITEM_TYPES = [
-      { emoji: "🔪", type: "knife" },
-      { emoji: "🔫", type: "pistol" },
-      { emoji: "💥", type: "shotgun" },
-      { emoji: "⚡", type: "smg" },
-      { emoji: "🏹", type: "bow" },
-      { emoji: "🛡️", type: "shield" },
-      { emoji: "➕", type: "big" },
-      { emoji: "➖", type: "small" },
-      { emoji: "⏩", type: "fast" },
-      { emoji: "⏪", type: "slow" }
+      { name: "Espada", type: "sword" },
+      { name: "Pistola", type: "pistol" },
+      { name: "Escopeta", type: "shotgun" },
+      { name: "Subfusil", type: "smg" },
+      { name: "Arco", type: "bow" },
+      { name: "Escudo", type: "shield" }
     ];
 
     let balls = [];
     let bullets = [];
-    let arrows = [];
     let powerUps = [];
+
+    // --- RENDERIZADORES DIBUJADOS POR CANVAS ---
+    function drawWeaponGraphic(type, x, y, angle, stateParams = {}) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      if (type === 'sword') {
+        // Empuñadura
+        ctx.fillStyle = '#8B4513';
+        ctx.fillRect(-2, -2, 4, 8);
+        // Guarda
+        ctx.fillStyle = '#DAA520';
+        ctx.fillRect(-6, -4, 12, 3);
+        // Hoja
+        ctx.fillStyle = '#E0E0E0';
+        ctx.beginPath();
+        ctx.moveTo(-3, -4);
+        ctx.lineTo(0, -32);
+        ctx.lineTo(3, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+      } 
+      else if (type === 'pistol') {
+        ctx.fillStyle = '#333';
+        ctx.fillRect(0, -3, 14, 6); // Cañón
+        ctx.fillRect(2, 0, 4, 8);   // Empuñadura
+      } 
+      else if (type === 'shotgun') {
+        ctx.fillStyle = '#5c4033';
+        ctx.fillRect(-2, -2, 10, 5); // Culata madera
+        ctx.fillStyle = '#222';
+        ctx.fillRect(8, -4, 16, 4);  // Cañón doble
+      } 
+      else if (type === 'smg') {
+        ctx.fillStyle = '#111';
+        ctx.fillRect(0, -4, 12, 7);
+        ctx.fillStyle = '#444';
+        ctx.fillRect(4, 3, 3, 7);   // Cargador
+      } 
+      else if (type === 'bow') {
+        ctx.strokeStyle = '#8B4513';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, -Math.PI/2, Math.PI/2);
+        ctx.stroke();
+        // Cuerda
+        ctx.strokeStyle = '#FFF';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(0, 14);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
 
     class Ball {
       constructor(id, colorInfo) {
@@ -278,10 +324,8 @@
         this.name = colorInfo.name;
         this.color = colorInfo.hex;
         
-        this.baseRadius = 12;
-        this.radius = 12;
-        this.baseSpeed = 4;
-        
+        this.radius = 14;
+        this.baseSpeed = 3.5;
         this.resetPosition();
 
         this.health = 100;
@@ -290,24 +334,20 @@
 
         this.currentWeapon = null;
         this.weaponTimer = 0;
-        this.isAiming = false;
-        this.aimTimer = 0;
         this.target = null;
+        this.aimAngle = 0;
 
-        this.knifeAttempts = 0;
-        this.isDashing = false;
-
-        this.sizeTimer = 0;
-        this.speedTimer = 0;
+        // Propiedades específicas de espada
+        this.swordAngle = 0;
+        this.swordSwingSpeed = 0.15;
+        this.swordTip = { x: 0, y: 0 };
+        this.swordBase = { x: 0, y: 0 };
       }
 
       resetPosition() {
         const angle = (this.id / totalBallsCount) * Math.PI * 2;
-        const spawnDist = 140;
-        this.x = centerX + Math.cos(angle) * spawnDist;
-        this.y = centerY + Math.sin(angle) * spawnDist;
-        
-        this.radius = this.baseRadius;
+        this.x = centerX + Math.cos(angle) * 140;
+        this.y = centerY + Math.sin(angle) * 140;
         
         const moveAngle = Math.random() * Math.PI * 2;
         this.vx = Math.cos(moveAngle) * this.baseSpeed;
@@ -315,28 +355,21 @@
         
         this.shieldHP = 0;
         this.currentWeapon = null;
-        this.knifeAttempts = 0;
-        this.isDashing = false;
-        this.sizeTimer = 0;
-        this.speedTimer = 0;
       }
 
       draw() {
         if (!this.active) return;
 
+        // Escudo
         if (this.shieldHP > 0) {
           ctx.beginPath();
           ctx.arc(this.x, this.y, this.radius + 6, 0, Math.PI * 2);
-          ctx.strokeStyle = '#00d2d3';
+          ctx.strokeStyle = 'rgba(0, 210, 211, 0.8)';
           ctx.lineWidth = 3;
           ctx.stroke();
-          ctx.closePath();
-
-          ctx.font = "10px Arial";
-          ctx.fillStyle = "#00d2d3";
-          ctx.fillText(`🛡️${this.shieldHP}`, this.x - 10, this.y + this.radius + 15);
         }
 
+        // Bola principal
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
         ctx.fillStyle = this.color;
@@ -344,29 +377,20 @@
         ctx.strokeStyle = (selectedFighterId === this.id) ? '#ffbd2e' : '#fff';
         ctx.lineWidth = (selectedFighterId === this.id) ? 3 : 1;
         ctx.stroke();
-        ctx.closePath();
 
+        // Barra de Vida
         ctx.fillStyle = "rgba(255,0,0,0.5)";
-        ctx.fillRect(this.x - 12, this.y - this.radius - 8, 24, 3);
+        ctx.fillRect(this.x - 12, this.y - this.radius - 10, 24, 4);
         ctx.fillStyle = "#2ed573";
-        ctx.fillRect(this.x - 12, this.y - this.radius - 8, 24 * (this.health / 100), 3);
+        ctx.fillRect(this.x - 12, this.y - this.radius - 10, 24 * (this.health / 100), 4);
 
-        if (this.currentWeapon && (this.isAiming || this.isDashing)) {
-          if (this.target && this.target.active && !this.isDashing) {
-            ctx.beginPath();
-            ctx.moveTo(this.x, this.y);
-            ctx.lineTo(this.target.x, this.target.y);
-            ctx.strokeStyle = `rgba(255, 0, 0, ${this.aimTimer / 3})`;
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.closePath();
+        // Renderizado del arma en mano
+        if (this.currentWeapon) {
+          if (this.currentWeapon === 'sword') {
+            drawWeaponGraphic('sword', this.x, this.y, this.swordAngle);
+          } else {
+            drawWeaponGraphic(this.currentWeapon, this.x, this.y, this.aimAngle);
           }
-
-          const weaponIcons = { knife: "🔪", pistol: "🔫", shotgun: "💥", smg: "⚡", bow: "🏹" };
-          const icon = weaponIcons[this.currentWeapon] || "🔫";
-
-          ctx.font = "16px Arial";
-          ctx.fillText(icon, this.x - 8, this.y - this.radius - 12);
         }
       }
 
@@ -376,6 +400,7 @@
         this.x += this.vx;
         this.y += this.vy;
 
+        // Rebote en pared
         const dx = this.x - centerX;
         const dy = this.y - centerY;
         const distance = Math.sqrt(dx * dx + dy * dy);
@@ -383,88 +408,90 @@
         if (distance + this.radius >= containerRadius) {
           const nx = dx / distance;
           const ny = dy / distance;
-          const dotProduct = this.vx * nx + this.vy * ny;
-          this.vx -= 2 * dotProduct * nx;
-          this.vy -= 2 * dotProduct * ny;
+          const dot = this.vx * nx + this.vy * ny;
+          this.vx -= 2 * dot * nx;
+          this.vy -= 2 * dot * ny;
           this.x = centerX + nx * (containerRadius - this.radius - 1);
           this.y = centerY + ny * (containerRadius - this.radius - 1);
-
-          if (this.isDashing) {
-            this.endDash();
-          }
         }
 
-        if (this.isDashing) {
-          balls.forEach(other => {
-            if (other.active && other.id !== this.id) {
-              const d = Math.sqrt((other.x - this.x)**2 + (other.y - this.y)**2);
-              if (d < this.radius + other.radius) {
-                other.takeDamage(40);
-                this.target = other;
-                this.endDash();
-              }
-            }
-          });
-        }
-
-        if (this.sizeTimer > 0) {
-          this.sizeTimer -= deltaTime;
-          if (this.sizeTimer <= 0) this.radius = this.baseRadius;
-        }
-
-        if (this.speedTimer > 0) {
-          this.speedTimer -= deltaTime;
-          if (this.speedTimer <= 0) {
-            const currentAngle = Math.atan2(this.vy, this.vx);
-            this.vx = Math.cos(currentAngle) * this.baseSpeed;
-            this.vy = Math.sin(currentAngle) * this.baseSpeed;
-          }
-        }
-
+        // Lógica de armas
         if (this.currentWeapon) {
           this.weaponTimer -= deltaTime;
           if (this.weaponTimer <= 0) {
-            this.clearWeapon();
+            this.currentWeapon = null;
             return;
           }
 
-          if (!this.isDashing) {
-            if (!this.isAiming || !this.target || !this.target.active) {
-              this.findTarget();
-            } else {
-              this.aimTimer += deltaTime;
-              if (this.aimTimer >= 3) {
-                this.shootWeapon();
-                this.aimTimer = 0;
-              }
+          this.findTarget();
+
+          if (this.target && this.target.active) {
+            this.aimAngle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
+          }
+
+          if (this.currentWeapon === 'sword') {
+            this.swordAngle += this.swordSwingSpeed;
+            
+            // Coordenadas exactas de la punta y base de la espada para colisiones
+            this.swordBase = {
+              x: this.x + Math.cos(this.swordAngle - Math.PI/2) * this.radius,
+              y: this.y + Math.sin(this.swordAngle - Math.PI/2) * this.radius
+            };
+            this.swordTip = {
+              x: this.x + Math.cos(this.swordAngle - Math.PI/2) * (this.radius + 28),
+              y: this.y + Math.sin(this.swordAngle - Math.PI/2) * (this.radius + 28)
+            };
+
+            this.checkSwordCollisions();
+          } else {
+            // Disparo automático periódicamente
+            if (Math.random() < 0.05) {
+              this.shootWeapon();
             }
           }
         }
       }
 
+      checkSwordCollisions() {
+        balls.forEach(other => {
+          if (other.active && other.id !== this.id) {
+            // 1. Choque Espada vs Espada
+            if (other.currentWeapon === 'sword') {
+              const swordHit = checkLineIntersection(
+                this.swordBase, this.swordTip,
+                other.swordBase, other.swordTip
+              );
+              if (swordHit) {
+                // Rebotar las espadas al chocarse (Bloqueo)
+                this.swordSwingSpeed *= -1;
+                other.swordSwingSpeed *= -1;
+                createSparks(swordHit.x, swordHit.y);
+                return;
+              }
+            }
+
+            // 2. Choque Espada vs Bola Enemiga
+            const distToEnemy = pointToSegmentDistance(
+              other.x, other.y,
+              this.swordBase.x, this.swordBase.y,
+              this.swordTip.x, this.swordTip.y
+            );
+
+            if (distToEnemy < other.radius) {
+              other.takeDamage(12);
+              this.swordSwingSpeed *= -1; // Rebota al golpear
+            }
+          }
+        });
+      }
+
       applyEffect(type) {
-        if (['knife', 'pistol', 'shotgun', 'smg', 'bow'].includes(type)) {
-          this.currentWeapon = type;
-          this.weaponTimer = 12;
-          this.aimTimer = 0;
-          this.isAiming = false;
-          if (type === 'knife') this.knifeAttempts = 3;
-        } else if (type === 'shield') {
+        if (type === 'shield') {
           this.shieldHP = 3;
-        } else if (type === 'big') {
-          this.radius = 24; this.sizeTimer = 10;
-        } else if (type === 'small') {
-          this.radius = 7; this.sizeTimer = 10;
-        } else if (type === 'fast') {
-          const angle = Math.atan2(this.vy, this.vx);
-          this.vx = Math.cos(angle) * (this.baseSpeed * 1.8);
-          this.vy = Math.sin(angle) * (this.baseSpeed * 1.8);
-          this.speedTimer = 10;
-        } else if (type === 'slow') {
-          const angle = Math.atan2(this.vy, this.vx);
-          this.vx = Math.cos(angle) * (this.baseSpeed * 0.5);
-          this.vy = Math.sin(angle) * (this.baseSpeed * 0.5);
-          this.speedTimer = 10;
+        } else {
+          this.currentWeapon = type;
+          this.weaponTimer = 10;
+          this.swordAngle = 0;
         }
       }
 
@@ -481,113 +508,27 @@
           }
         });
         this.target = found;
-        this.isAiming = !!found;
-        this.aimTimer = 0;
       }
 
       shootWeapon() {
         if (!this.target || !this.target.active) return;
-        const baseAngle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
 
-        if (this.currentWeapon === 'knife') {
-          this.isDashing = true;
-          const dashSpeed = this.baseSpeed * 3.5;
-          this.vx = Math.cos(baseAngle) * dashSpeed;
-          this.vy = Math.sin(baseAngle) * dashSpeed;
-          this.knifeAttempts--;
-        }
-        else if (this.currentWeapon === 'pistol') {
-          bullets.push(new Bullet(
-            this.x + Math.cos(baseAngle) * this.radius,
-            this.y + Math.sin(baseAngle) * this.radius,
-            Math.cos(baseAngle) * 8, Math.sin(baseAngle) * 8,
-            this.id, 30
-          ));
-          this.clearWeapon();
-        }
-        else if (this.currentWeapon === 'shotgun') {
-          const spreadAngles = [-0.3, -0.15, 0, 0.15, 0.3];
-          spreadAngles.forEach(offset => {
-            const angle = baseAngle + offset;
-            bullets.push(new Bullet(
-              this.x + Math.cos(angle) * this.radius,
-              this.y + Math.sin(angle) * this.radius,
-              Math.cos(angle) * 8, Math.sin(angle) * 8,
-              this.id, 35
-            ));
-          });
-          this.clearWeapon();
+        if (this.currentWeapon === 'pistol') {
+          bullets.push(new Bullet(this.x, this.y, Math.cos(this.aimAngle)*9, Math.sin(this.aimAngle)*9, this.id, 25));
         } 
-        else if (this.currentWeapon === 'bow') {
-          const arrowTypes = ['fire', 'ice', 'toxic'];
-          let arrowIndex = 0;
-          const targetBall = this.target;
-
-          const arrowInterval = setInterval(() => {
-            if (!this.active || arrowIndex >= 3 || !targetBall || !targetBall.active) {
-              clearInterval(arrowInterval);
-              return;
-            }
-
-            const currentAngle = Math.atan2(targetBall.y - this.y, targetBall.x - this.x) + (Math.random() - 0.5) * 0.15;
-            arrows.push(new BouncingArrow(
-              this.x + Math.cos(currentAngle) * this.radius,
-              this.y + Math.sin(currentAngle) * this.radius,
-              Math.cos(currentAngle) * 7,
-              Math.sin(currentAngle) * 7,
-              this.id,
-              arrowTypes[arrowIndex]
-            ));
-
-            arrowIndex++;
-          }, 200);
-
-          this.clearWeapon();
+        else if (this.currentWeapon === 'shotgun') {
+          for (let i = -2; i <= 2; i++) {
+            const spr = this.aimAngle + (i * 0.12);
+            bullets.push(new Bullet(this.x, this.y, Math.cos(spr)*8, Math.sin(spr)*8, this.id, 18));
+          }
         } 
         else if (this.currentWeapon === 'smg') {
-          let shotsFired = 0;
-          const targetBall = this.target;
-
-          const interval = setInterval(() => {
-            if (!this.active || shotsFired >= 8 || !targetBall || !targetBall.active) {
-              clearInterval(interval);
-              return;
-            }
-
-            const currentAngle = Math.atan2(targetBall.y - this.y, targetBall.x - this.x) + (Math.random() - 0.5) * 0.2;
-            bullets.push(new Bullet(
-              this.x + Math.cos(currentAngle) * this.radius,
-              this.y + Math.sin(currentAngle) * this.radius,
-              Math.cos(currentAngle) * 12, Math.sin(currentAngle) * 12,
-              this.id, 15
-            ));
-
-            shotsFired++;
-          }, 60);
-
-          this.clearWeapon();
+          const spr = this.aimAngle + (Math.random() - 0.5) * 0.2;
+          bullets.push(new Bullet(this.x, this.y, Math.cos(spr)*11, Math.sin(spr)*11, this.id, 10));
+        } 
+        else if (this.currentWeapon === 'bow') {
+          bullets.push(new Bullet(this.x, this.y, Math.cos(this.aimAngle)*7, Math.sin(this.aimAngle)*7, this.id, 35, true));
         }
-      }
-
-      endDash() {
-        this.isDashing = false;
-        const angle = Math.atan2(this.vy, this.vx);
-        this.vx = Math.cos(angle) * this.baseSpeed;
-        this.vy = Math.sin(angle) * this.baseSpeed;
-
-        if (this.knifeAttempts <= 0) {
-          this.clearWeapon();
-        } else {
-          this.aimTimer = 0;
-        }
-      }
-
-      clearWeapon() {
-        this.currentWeapon = null;
-        this.isAiming = false;
-        this.isDashing = false;
-        this.target = null;
-        this.knifeAttempts = 0;
       }
 
       takeDamage(amount) {
@@ -595,7 +536,6 @@
           this.shieldHP--;
           return;
         }
-
         this.health -= amount;
         if (this.health <= 0) {
           this.health = 0;
@@ -605,68 +545,44 @@
     }
 
     class Bullet {
-      constructor(x, y, vx, vy, ownerId, damage) {
+      constructor(x, y, vx, vy, ownerId, damage, isArrow = false) {
         this.x = x; this.y = y; this.vx = vx; this.vy = vy;
-        this.ownerId = ownerId; this.damage = damage; this.active = true;
+        this.ownerId = ownerId; this.damage = damage; this.isArrow = isArrow;
+        this.active = true;
       }
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = "#fff"; ctx.fill();
-        ctx.closePath();
-      }
+      
       update() {
         this.x += this.vx; this.y += this.vy;
         const dx = this.x - centerX; const dy = this.y - centerY;
         if (Math.sqrt(dx*dx + dy*dy) >= containerRadius) this.active = false;
       }
-    }
-
-    class BouncingArrow {
-      constructor(x, y, vx, vy, ownerId, elementType) {
-        this.x = x; this.y = y; this.vx = vx; this.vy = vy;
-        this.ownerId = ownerId;
-        this.elementType = elementType;
-        this.radius = 8;
-        this.active = true;
-        this.lifeTime = 5;
-        this.emojis = { fire: '🔥', ice: '🧊', toxic: '☣️' };
-      }
 
       draw() {
-        ctx.font = "18px Arial";
-        ctx.fillText(this.emojis[this.elementType], this.x - 8, this.y + 6);
-      }
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(Math.atan2(this.vy, this.vx));
 
-      update(deltaTime) {
-        this.lifeTime -= deltaTime;
-        if (this.lifeTime <= 0) { this.active = false; return; }
-
-        this.x += this.vx; this.y += this.vy;
-
-        const dx = this.x - centerX; 
-        const dy = this.y - centerY;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance + this.radius >= containerRadius) {
-          const nx = dx / distance;
-          const ny = dy / distance;
-          const dotProduct = this.vx * nx + this.vy * ny;
-          this.vx -= 2 * dotProduct * nx;
-          this.vy -= 2 * dotProduct * ny;
-          this.x = centerX + nx * (containerRadius - this.radius - 1);
-          this.y = centerY + ny * (containerRadius - this.radius - 1);
+        if (this.isArrow) {
+          ctx.strokeStyle = '#8B4513';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(6, 0); ctx.stroke();
+          ctx.fillStyle = '#CCCCCC';
+          ctx.beginPath(); ctx.moveTo(6, -3); ctx.lineTo(12, 0); ctx.lineTo(6, 3); ctx.fill();
+        } else {
+          ctx.fillStyle = '#FFD700';
+          ctx.fillRect(-3, -1.5, 6, 3);
         }
+        ctx.restore();
       }
     }
 
     class PowerUp {
       constructor(x, y, item) {
         this.x = x; this.y = y;
-        this.emoji = item.emoji;
         this.type = item.type;
+        this.name = item.name;
         this.active = true;
-        this.lifeTime = 7;
+        this.lifeTime = 8;
       }
 
       update(deltaTime) {
@@ -675,44 +591,64 @@
       }
 
       draw() {
-        if (this.lifeTime < 2 && Math.floor(Date.now() / 150) % 2 === 0) return;
-        ctx.font = "22px Arial";
-        ctx.fillText(this.emoji, this.x - 11, this.y + 8);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 14, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.15)';
+        ctx.fill();
+        ctx.strokeStyle = '#ffbd2e';
+        ctx.stroke();
+
+        drawWeaponGraphic(this.type, this.x, this.y, 0);
+        ctx.restore();
+      }
+    }
+
+    // --- MATEMÁTICAS DE GEOMETRÍA Y COLISIONES ---
+    function checkLineIntersection(p1, p2, p3, p4) {
+      const d = (p2.x - p1.x) * (p4.y - p3.y) - (p2.y - p1.y) * (p4.x - p3.x);
+      if (d === 0) return null;
+      const u = ((p3.x - p1.x) * (p4.y - p3.y) - (p3.y - p1.y) * (p4.x - p3.x)) / d;
+      const v = ((p3.x - p1.x) * (p2.y - p1.y) - (p3.y - p1.y) * (p2.x - p1.x)) / d;
+      if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+        return { x: p1.x + u * (p2.x - p1.x), y: p1.y + u * (p2.y - p1.y) };
+      }
+      return null;
+    }
+
+    function pointToSegmentDistance(px, py, x1, y1, x2, y2) {
+      const l2 = (x2 - x1)**2 + (y2 - y1)**2;
+      if (l2 === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+    }
+
+    let sparks = [];
+    function createSparks(x, y) {
+      for (let i = 0; i < 6; i++) {
+        sparks.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.5) * 6,
+          life: 0.2
+        });
       }
     }
 
     function spawnPowerUp() {
-      if (powerUps.length >= 5) return;
-
+      if (powerUps.length >= 4) return;
       const randomItem = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
-      let validPosition = false;
-      let spawnX = centerX, spawnY = centerY;
-
-      for (let attempt = 0; attempt < 10; attempt++) {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = Math.random() * (containerRadius - 40);
-        spawnX = centerX + Math.cos(angle) * dist;
-        spawnY = centerY + Math.sin(angle) * dist;
-
-        const tooClose = powerUps.some(p => Math.sqrt((p.x - spawnX)**2 + (p.y - spawnY)**2) < 40);
-        if (!tooClose) {
-          validPosition = true;
-          break;
-        }
-      }
-
-      if (validPosition || powerUps.length === 0) {
-        powerUps.push(new PowerUp(spawnX, spawnY, randomItem));
-      }
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.random() * (containerRadius - 40);
+      powerUps.push(new PowerUp(centerX + Math.cos(angle) * dist, centerY + Math.sin(angle) * dist, randomItem));
     }
 
     function setMode(count) {
       if (gameState !== 'LOBBY') return;
-      
       totalBallsCount = count;
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
       document.getElementById(`mode-${count}`).classList.add('selected');
-
       document.getElementById('multiplierText').textContent = `x${count}`;
       initLobbyUI();
     }
@@ -724,8 +660,7 @@
 
       for (let i = 0; i < totalBallsCount; i++) {
         const colorData = COLOR_PALETTE[i];
-        const ball = new Ball(i, colorData);
-        balls.push(ball);
+        balls.push(new Ball(i, colorData));
 
         const card = document.createElement('div');
         card.className = 'fighter-card';
@@ -737,7 +672,6 @@
         `;
         grid.appendChild(card);
       }
-
       selectFighter(0);
     }
 
@@ -751,7 +685,6 @@
 
     function confirmReady() {
       if (gameState !== 'LOBBY') return;
-
       const betInput = document.getElementById('betAmount');
       const amount = parseInt(betInput.value);
 
@@ -766,7 +699,7 @@
 
       gameState = 'PLAYING';
       document.getElementById('btnStart').disabled = true;
-      document.getElementById('statusText').textContent = "⚔️ ¡Pelea en progreso!";
+      document.getElementById('statusText').textContent = "⚔️ ¡Pelea Dinámica en curso!";
     }
 
     let lastTime = 0;
@@ -778,6 +711,7 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      // Arena
       ctx.beginPath();
       ctx.arc(centerX, centerY, containerRadius, 0, Math.PI * 2);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke();
@@ -785,16 +719,14 @@
 
       if (gameState === 'PLAYING') {
         powerUpTimer += deltaTime;
-        if (powerUpTimer >= 3.0) {
+        if (powerUpTimer >= 3.5) {
           spawnPowerUp();
           powerUpTimer = 0;
         }
 
         powerUps.forEach(p => p.update(deltaTime));
-
         powerUps = powerUps.filter(p => p.active);
         bullets = bullets.filter(b => b.active);
-        arrows = arrows.filter(a => a.active);
 
         bullets.forEach(b => {
           b.update();
@@ -809,41 +741,30 @@
           });
         });
 
-        arrows.forEach(a => {
-          a.update(deltaTime);
-          balls.forEach(ball => {
-            if (ball.active && ball.id !== a.ownerId) {
-              const d = Math.sqrt((a.x - ball.x)**2 + (a.y - ball.y)**2);
-              if (d < ball.radius + a.radius) {
-                ball.takeDamage(35);
-                a.active = false;
-              }
-            }
-          });
-        });
-
-        let activeBalls = balls.filter(b => b.active);
-
         balls.forEach(ball => {
           ball.update(deltaTime);
-          
           powerUps.forEach(p => {
             const d = Math.sqrt((ball.x - p.x)**2 + (p.y - ball.y)**2);
-            if (d < ball.radius + 15) {
+            if (d < ball.radius + 14) {
               ball.applyEffect(p.type);
               p.active = false;
             }
           });
         });
 
-        if (activeBalls.length <= 1) {
-          endGame(activeBalls[0]);
-        }
+        // Chispas de espadas
+        sparks.forEach(s => {
+          s.x += s.vx; s.y += s.vy; s.life -= deltaTime;
+          ctx.fillStyle = '#FFF'; ctx.fillRect(s.x, s.y, 2, 2);
+        });
+        sparks = sparks.filter(s => s.life > 0);
+
+        let activeBalls = balls.filter(b => b.active);
+        if (activeBalls.length <= 1) endGame(activeBalls[0]);
       }
 
       powerUps.forEach(p => p.draw());
       bullets.forEach(b => b.draw());
-      arrows.forEach(a => a.draw());
       balls.forEach(b => b.draw());
 
       requestAnimationFrame(gameLoop);
@@ -857,34 +778,24 @@
         if (winnerBall.id === selectedFighterId) {
           const prize = currentBet * totalBallsCount;
           userBank += prize;
-          statusText.innerHTML = `🎉 ¡GANASTE! La bola ${winnerBall.name} sobrevivió. Ganaste +$${prize}`;
+          statusText.innerHTML = `🎉 ¡VICTORIA! La bola ${winnerBall.name} ha ganado +$${prize}`;
         } else {
-          statusText.innerHTML = `❌ Perdiste. Ganó la bola ${winnerBall.name}.`;
+          statusText.innerHTML = `❌ Derrota. Ha ganado la bola ${winnerBall.name}.`;
         }
       } else {
-        statusText.innerHTML = "💀 ¡Empate! Ninguna bola sobrevivió.";
+        statusText.innerHTML = "💀 Empate técnico.";
       }
 
       document.getElementById('userBank').textContent = userBank;
-
-      setTimeout(() => {
-        resetLobby();
-      }, 4000);
+      setTimeout(resetLobby, 4000);
     }
 
     function resetLobby() {
       gameState = 'LOBBY';
-      powerUps = [];
-      bullets = [];
-      arrows = [];
+      powerUps = []; bullets = [];
       document.getElementById('btnStart').disabled = false;
       document.getElementById('statusText').textContent = "Elige otra bola y haz tu apuesta.";
-      
-      balls.forEach(b => {
-        b.active = true;
-        b.health = 100;
-        b.resetPosition();
-      });
+      balls.forEach(b => { b.active = true; b.health = 100; b.resetPosition(); });
     }
 
     initLobbyUI();
