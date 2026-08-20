@@ -4,4203 +4,2749 @@
 <meta charset="UTF-8">
 
 <meta
-    name="viewport"
-    content="width=device-width,
-             initial-scale=1,
-             maximum-scale=1,
-             user-scalable=no,
-             viewport-fit=cover"
+  name="viewport"
+  content="width=device-width,
+           initial-scale=1.0,
+           maximum-scale=1.0,
+           user-scalable=no"
 >
 
 <title>Arena de Bolas</title>
 
 <style>
 
-/* =========================================================
-   RESET
-========================================================= */
-
 *{
-    box-sizing:border-box;
-    -webkit-tap-highlight-color:transparent;
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
 }
 
-html,
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  min-height:100%;
+  background:#0d0d15;
+  color:white;
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+  overflow-x:hidden;
+}
+
 body{
-    margin:0;
-    padding:0;
-    width:100%;
-    min-height:100%;
+  min-height:100vh;
 }
 
-body{
-    background:#0b0b12;
-    color:#fff;
-    font-family:
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        Roboto,
-        Arial,
-        sans-serif;
-
-    overflow-x:hidden;
-    overscroll-behavior:none;
-}
-
-
-/* =========================================================
-   LOGIN
-========================================================= */
+/* ================= LOGIN ================= */
 
 #loginScreen{
-    position:fixed;
-    inset:0;
+  position:fixed;
+  inset:0;
+  z-index:9999;
 
-    min-height:100dvh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
 
-    display:flex;
-    align-items:center;
-    justify-content:center;
+  padding:20px;
 
-    padding:
-        max(20px,env(safe-area-inset-top))
-        max(20px,env(safe-area-inset-right))
-        max(20px,env(safe-area-inset-bottom))
-        max(20px,env(safe-area-inset-left));
-
-    background:
-        radial-gradient(
-            circle at center,
-            #19192a 0%,
-            #0b0b12 70%
-        );
-
-    z-index:1000;
+  background:
+    radial-gradient(
+      circle at center,
+      #222238 0%,
+      #0d0d15 65%
+    );
 }
 
 .login-card{
-    width:min(100%,420px);
+  width:100%;
+  max-width:420px;
 
-    background:#171722;
+  padding:25px;
 
-    border:1px solid #34344d;
+  background:#181824;
 
-    border-radius:18px;
+  border:2px solid #343451;
+  border-radius:18px;
 
-    padding:25px;
+  box-shadow:
+    0 0 40px rgba(0,0,0,.7);
 
-    box-shadow:
-        0 20px 60px rgba(0,0,0,.65);
-
-    text-align:center;
+  text-align:center;
 }
 
-.login-title{
-    font-size:clamp(1.5rem,6vw,2rem);
-    margin:0 0 8px;
+.login-card h1{
+  margin:0 0 8px;
+  font-size:28px;
 }
 
-.login-subtitle{
-    color:#999;
-    font-size:.9rem;
-    margin-bottom:22px;
+.login-card p{
+  color:#999;
+  font-size:14px;
+  margin-bottom:22px;
 }
 
-.login-card label{
-    display:block;
-    text-align:left;
-    color:#aaa;
-    font-size:.8rem;
-    margin:12px 0 5px;
+.input-label{
+  display:block;
+  text-align:left;
+
+  margin:10px 0 5px;
+
+  color:#aaa;
+  font-size:14px;
 }
 
 input{
-    width:100%;
+  width:100%;
 
-    min-height:48px;
+  padding:13px;
 
-    padding:12px;
+  border-radius:8px;
+  border:1px solid #44445d;
 
-    border-radius:9px;
+  background:#10101a;
+  color:white;
 
-    border:1px solid #3d3d55;
-
-    background:#0e0e17;
-
-    color:#fff;
-
-    font-size:16px;
-
-    outline:none;
+  font-size:16px;
+  outline:none;
 }
 
 input:focus{
-    border-color:#1e90ff;
+  border-color:#ffbd2e;
 }
 
-.login-divider{
-    color:#444;
-    margin:18px 0;
+.main-btn{
+  width:100%;
+
+  padding:14px;
+
+  margin-top:15px;
+
+  border:0;
+  border-radius:9px;
+
+  background:#2ed573;
+  color:#071008;
+
+  font-size:16px;
+  font-weight:bold;
+
+  cursor:pointer;
 }
 
-
-/* =========================================================
-   BOTONES
-========================================================= */
-
-.btn{
-    width:100%;
-
-    min-height:48px;
-
-    border:0;
-
-    border-radius:9px;
-
-    font-size:1rem;
-
-    font-weight:800;
-
-    cursor:pointer;
-
-    touch-action:manipulation;
-
-    transition:.15s;
+.main-btn:active{
+  transform:scale(.98);
 }
 
-.btn:active{
-    transform:scale(.97);
+/* ================= APP ================= */
+
+#app{
+  display:none;
+
+  width:100%;
+  max-width:1450px;
+
+  margin:auto;
+
+  padding:12px;
+
+  gap:12px;
 }
-
-.btn-online{
-    background:#1e90ff;
-    color:#fff;
-}
-
-.btn-offline{
-    background:#a55eea;
-    color:#fff;
-}
-
-.btn-green{
-    background:#2ed573;
-    color:#07100a;
-}
-
-.btn-orange{
-    background:#ff9f1a;
-    color:#111;
-}
-
-.btn-red{
-    background:#ff4757;
-    color:#fff;
-}
-
-.btn-dark{
-    background:#333345;
-    color:#fff;
-}
-
-.btn:disabled{
-    background:#30303b;
-    color:#777;
-    cursor:not-allowed;
-}
-
-
-/* =========================================================
-   APP
-========================================================= */
-
-#appContainer{
-    display:none;
-
-    width:100%;
-    min-height:100dvh;
-
-    padding:
-        max(10px,env(safe-area-inset-top))
-        max(10px,env(safe-area-inset-right))
-        max(10px,env(safe-area-inset-bottom))
-        max(10px,env(safe-area-inset-left));
-
-    margin:auto;
-
-    gap:12px;
-}
-
-
-/* =========================================================
-   PANEL
-========================================================= */
-
-.panel{
-    background:#181824;
-
-    border:1px solid #2d2d43;
-
-    border-radius:13px;
-
-    padding:12px;
-}
-
-.panel-title{
-    margin:0 0 9px;
-
-    font-size:1rem;
-
-    text-align:center;
-}
-
-.small{
-    color:#8c8c99;
-    font-size:.74rem;
-    text-align:center;
-}
-
-
-/* =========================================================
-   ARENA
-========================================================= */
-
-#gameContainer{
-    min-width:0;
-
-    display:flex;
-
-    flex-direction:column;
-
-    align-items:center;
-
-    justify-content:flex-start;
-
-    gap:5px;
-}
-
-#gameTitle{
-    margin:2px 0 5px;
-
-    font-size:clamp(
-        1.15rem,
-        4vw,
-        1.5rem
-    );
-
-    text-align:center;
-}
-
-#canvasWrapper{
-    position:relative;
-
-    width:min(
-        94vw,
-        600px
-    );
-
-    aspect-ratio:1/1;
-
-    flex:none;
-}
-
-#gameCanvas{
-    display:block;
-
-    width:100%;
-    height:100%;
-
-    border-radius:50%;
-
-    background:#12121b;
-
-    border:
-        clamp(2px,.6vw,4px)
-        solid
-        #44445b;
-
-    box-shadow:
-        0 0 30px rgba(0,0,0,.8);
-
-    touch-action:none;
-}
-
-
-/* =========================================================
-   INFORMACIÓN ARENA
-========================================================= */
-
-#statusText{
-    width:100%;
-
-    min-height:25px;
-
-    text-align:center;
-
-    color:#ffbd2e;
-
-    font-weight:800;
-
-    font-size:
-        clamp(.8rem,3vw,1rem);
-
-    margin-top:3px;
-}
-
-#weaponStatus{
-    min-height:20px;
-
-    color:#aaa;
-
-    font-size:.78rem;
-
-    text-align:center;
-}
-
-#objectInfo{
-    color:#2ed573;
-
-    font-size:.85rem;
-
-    font-weight:800;
-
-    text-align:center;
-}
-
-
-/* =========================================================
-   JUGADORES
-========================================================= */
-
-#playersList{
-    display:flex;
-
-    flex-direction:column;
-
-    gap:6px;
-
-    max-height:300px;
-
-    overflow-y:auto;
-
-    -webkit-overflow-scrolling:touch;
-}
-
-.player{
-    display:flex;
-
-    align-items:center;
-
-    gap:7px;
-
-    min-height:42px;
-
-    padding:7px 8px;
-
-    background:#101019;
-
-    border:1px solid #303047;
-
-    border-radius:8px;
-
-    font-size:.82rem;
-}
-
-.player-name{
-    flex:1;
-
-    min-width:0;
-
-    overflow:hidden;
-
-    text-overflow:ellipsis;
-
-    white-space:nowrap;
-}
-
-.player button{
-    border:0;
-
-    background:#ff4757;
-
-    color:white;
-
-    width:32px;
-    height:32px;
-
-    border-radius:7px;
-
-    font-weight:bold;
-}
-
-
-/* =========================================================
-   SELECCIÓN DE COLORES
-========================================================= */
-
-#colors{
-    display:grid;
-
-    grid-template-columns:
-        repeat(4,minmax(0,1fr));
-
-    gap:7px;
-}
-
-.color{
-    min-height:62px;
-
-    display:flex;
-
-    flex-direction:column;
-
-    align-items:center;
-
-    justify-content:center;
-
-    gap:4px;
-
-    background:#11111a;
-
-    border:2px solid transparent;
-
-    border-radius:9px;
-
-    cursor:pointer;
-
-    font-size:.7rem;
-
-    touch-action:manipulation;
-}
-
-.color.selected{
-    border-color:#ffbd2e;
-
-    background:#29293b;
-
-    box-shadow:
-        0 0 10px rgba(
-            255,
-            189,
-            46,
-            .2
-        );
-}
-
-.color.used{
-    opacity:.25;
-}
-
-.color-dot{
-    width:26px;
-    height:26px;
-
-    border-radius:50%;
-}
-
-
-/* =========================================================
-   ARMAS
-========================================================= */
-
-#weaponList{
-    display:grid;
-
-    grid-template-columns:
-        repeat(2,minmax(0,1fr));
-
-    gap:6px;
-}
-
-.weaponItem{
-    background:#11111a;
-
-    border:1px solid #29293c;
-
-    border-radius:7px;
-
-    padding:8px 5px;
-
-    text-align:center;
-
-    font-size:.72rem;
-}
-
-
-/* =========================================================
-   DESKTOP
-========================================================= */
 
 @media(min-width:900px){
 
-    #appContainer{
-        max-width:1280px;
+  #app{
+    display:none;
 
-        display:grid;
+    grid-template-columns:
+      260px
+      minmax(400px,1fr)
+      300px;
 
-        grid-template-columns:
-            260px
-            minmax(400px,1fr)
-            290px;
+    align-items:start;
 
-        align-items:start;
-    }
-
-    #leftSidebar,
-    #rightSidebar{
-        display:flex;
-
-        flex-direction:column;
-
-        gap:12px;
-
-        min-width:0;
-    }
-
-    #gameContainer{
-        min-width:0;
-    }
-
-    #canvasWrapper{
-        width:min(
-            100%,
-            620px
-        );
-    }
+    min-height:100vh;
+  }
 
 }
 
+/* ================= PANELS ================= */
 
-/* =========================================================
-   TABLETS
-========================================================= */
+.panel{
+  background:#1b1b29;
 
-@media(
-    min-width:600px
-) and (
-    max-width:899px
-){
+  border:1px solid #35354d;
 
-    #appContainer{
-        display:flex;
+  border-radius:12px;
 
-        flex-direction:column;
+  padding:12px;
 
-        align-items:center;
-    }
+  margin-bottom:12px;
+}
 
-    #gameContainer{
-        order:1;
+.panel h3{
+  text-align:center;
 
-        width:100%;
-    }
+  margin:0 0 10px;
 
-    #leftSidebar{
-        order:2;
+  font-size:16px;
+}
 
-        width:100%;
-    }
+#leftPanel,
+#rightPanel{
+  width:100%;
+}
 
-    #rightSidebar{
-        order:3;
+@media(min-width:900px){
 
-        width:100%;
-    }
+  #leftPanel{
+    grid-column:1;
+  }
 
-    #canvasWrapper{
-        width:min(
-            92vw,
-            580px
-        );
-    }
+  #gamePanel{
+    grid-column:2;
+  }
 
-    #playersList{
-        display:grid;
-
-        grid-template-columns:
-            repeat(2,minmax(0,1fr));
-
-        max-height:none;
-    }
+  #rightPanel{
+    grid-column:3;
+  }
 
 }
 
+/* ================= GAME ================= */
 
-/* =========================================================
-   MÓVILES
-========================================================= */
+#gamePanel{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
 
-@media(max-width:599px){
+#gameTitle{
+  font-size:22px;
+  margin:5px 0 10px;
+  text-align:center;
+}
 
-    #appContainer{
-        display:flex;
+#canvasWrapper{
+  width:100%;
 
-        flex-direction:column;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
 
-        gap:9px;
+canvas{
+  display:block;
 
-        padding-top:
-            max(
-                8px,
-                env(safe-area-inset-top)
-            );
-    }
+  width:min(92vw,620px);
+  height:min(92vw,620px);
 
-    #gameContainer{
-        order:1;
+  max-width:620px;
+  max-height:620px;
 
-        width:100%;
-    }
+  border-radius:50%;
 
-    #leftSidebar{
-        order:2;
+  background:#11111b;
 
-        width:100%;
-    }
+  border:3px solid #44445c;
 
-    #rightSidebar{
-        order:3;
+  box-shadow:
+    0 0 30px rgba(0,0,0,.8);
 
-        width:100%;
-    }
+  touch-action:none;
+}
 
-    #canvasWrapper{
-        width:
-            min(
-                calc(100vw - 18px),
-                500px
-            );
-    }
+#status{
+  min-height:25px;
 
-    #gameTitle{
-        font-size:1.1rem;
-    }
+  margin-top:10px;
 
-    .panel{
-        padding:10px;
-    }
+  color:#ffbd2e;
 
-    /*
-       En móvil los jugadores
-       forman una fila desplazable.
-    */
+  font-weight:bold;
 
-    #playersList{
-        flex-direction:row;
+  text-align:center;
+}
 
-        overflow-x:auto;
-        overflow-y:hidden;
+#timer{
+  color:#aaa;
 
-        max-height:none;
+  font-size:13px;
 
-        padding-bottom:3px;
+  margin-top:4px;
+}
 
-        scrollbar-width:none;
+/* ================= PLAYERS ================= */
 
-        -webkit-overflow-scrolling:touch;
-    }
+.players-list{
+  display:flex;
 
-    #playersList::-webkit-scrollbar{
-        display:none;
-    }
+  flex-direction:column;
 
-    .player{
-        flex:0 0 auto;
+  gap:7px;
 
-        width:auto;
+  max-height:300px;
 
-        min-width:120px;
+  overflow-y:auto;
+}
 
-        min-height:40px;
-    }
+.player{
+  display:flex;
 
-    /*
-       Colores grandes para dedos
-    */
+  align-items:center;
 
-    #colors{
-        grid-template-columns:
-            repeat(4,1fr);
+  gap:7px;
 
-        gap:6px;
-    }
+  padding:8px;
 
-    .color{
-        min-height:66px;
-    }
+  background:#12121c;
 
-    /*
-       Botones cómodos
-    */
+  border-radius:8px;
 
-    .btn{
-        min-height:50px;
-    }
+  border:1px solid #303047;
+}
 
-    /*
-       Armas
-    */
+.player-color{
+  width:18px;
+  height:18px;
 
-    #weaponList{
-        grid-template-columns:
-            repeat(4,1fr);
-    }
+  border-radius:50%;
 
-    .weaponItem{
-        font-size:.65rem;
+  border:2px solid white;
+}
 
-        padding:7px 2px;
-    }
+.player-name{
+  flex:1;
+
+  overflow:hidden;
+
+  white-space:nowrap;
+
+  text-overflow:ellipsis;
+}
+
+.remove-player{
+  border:0;
+
+  background:#ff4757;
+
+  color:white;
+
+  width:25px;
+  height:25px;
+
+  border-radius:6px;
+
+  cursor:pointer;
+}
+
+/* ================= FIGHTER COLORS ================= */
+
+.colors{
+  display:grid;
+
+  grid-template-columns:
+    repeat(4,1fr);
+
+  gap:7px;
+}
+
+.color-btn{
+  padding:8px 3px;
+
+  background:#12121c;
+
+  border:2px solid transparent;
+
+  border-radius:8px;
+
+  cursor:pointer;
+
+  color:white;
+
+  font-size:11px;
+}
+
+.color-btn.selected{
+  border-color:#ffbd2e;
+
+  background:#2a2940;
+}
+
+.color-dot{
+  width:25px;
+  height:25px;
+
+  margin:auto auto 4px;
+
+  border-radius:50%;
+}
+
+/* ================= OBJECT INFO ================= */
+
+.object-list{
+  display:grid;
+
+  grid-template-columns:
+    repeat(2,1fr);
+
+  gap:6px;
+}
+
+.object{
+  padding:8px;
+
+  border-radius:7px;
+
+  background:#12121c;
+
+  font-size:12px;
+
+  text-align:center;
+}
+
+/* ================= BUTTONS ================= */
+
+.action{
+  width:100%;
+
+  border:0;
+
+  border-radius:8px;
+
+  padding:13px;
+
+  margin-top:7px;
+
+  font-weight:bold;
+
+  cursor:pointer;
+
+  color:white;
+}
+
+.start{
+  background:#2ed573;
+  color:#061008;
+}
+
+.add{
+  background:#1e90ff;
+}
+
+.reset{
+  background:#ff4757;
+}
+
+/* ================= MOBILE ================= */
+
+@media(max-width:899px){
+
+  #app{
+    display:none;
+
+    flex-direction:column;
+
+    padding:8px;
+
+    gap:8px;
+  }
+
+  #gamePanel{
+    order:1;
+  }
+
+  #leftPanel{
+    order:2;
+  }
+
+  #rightPanel{
+    order:3;
+  }
+
+  canvas{
+    width:min(94vw,500px);
+    height:min(94vw,500px);
+  }
+
+  .panel{
+    margin-bottom:8px;
+  }
+
+  #gameTitle{
+    font-size:19px;
+  }
 
 }
 
+/* ================= WEAPON BADGES ================= */
 
-/* =========================================================
-   TELÉFONOS MUY PEQUEÑOS
-========================================================= */
+.weapon-badge{
+  position:absolute;
 
-@media(max-width:360px){
-
-    #colors{
-        grid-template-columns:
-            repeat(4,1fr);
-    }
-
-    .color{
-        min-height:58px;
-
-        font-size:.62rem;
-    }
-
-    .color-dot{
-        width:22px;
-        height:22px;
-    }
-
-    #weaponList{
-        grid-template-columns:
-            repeat(2,1fr);
-    }
-
-}
-
-
-/* =========================================================
-   IPHONE LANDSCAPE
-========================================================= */
-
-@media(
-    orientation:landscape
-) and (
-    max-height:550px
-){
-
-    #appContainer{
-        padding-top:8px;
-    }
-
-    #canvasWrapper{
-        width:
-            min(
-                70vh,
-                520px
-            );
-    }
-
-    #gameTitle{
-        display:none;
-    }
-
+  pointer-events:none;
 }
 
 </style>
 </head>
 
-
 <body>
 
-
-<!-- =======================================================
+<!-- =====================================================
      LOGIN
-======================================================= -->
+===================================================== -->
 
 <div id="loginScreen">
 
-    <div class="login-card">
+  <div class="login-card">
 
-        <h1 class="login-title">
-            🎯 Arena de Bolas
-        </h1>
+    <h1>🎯 Arena de Bolas</h1>
 
-        <div class="login-subtitle">
-            Battle Royale de bolas
-        </div>
+    <p>
+      Modo Offline — crea los combatientes
+      manualmente y comienza la batalla.
+    </p>
 
+    <label class="input-label">
+      Nombre del primer jugador
+    </label>
 
-        <div id="onlineLogin">
+    <input
+      id="firstPlayerName"
+      type="text"
+      maxlength="15"
+      placeholder="Ej: Menganito"
+    >
 
-            <label>
-                Tu nombre
-            </label>
+    <button
+      class="main-btn"
+      onclick="enterOffline()"
+    >
+      🎮 ENTRAR OFFLINE
+    </button>
 
-            <input
-                id="usernameInput"
-                type="text"
-                maxlength="15"
-                placeholder="Ej: Menganito"
-            >
+  </div>
 
-
-            <label>
-                Nombre de la sala
-            </label>
-
-            <input
-                id="roomInput"
-                type="text"
-                maxlength="15"
-                value="SALA1"
-                placeholder="SALA1"
-            >
+</div>
 
 
-            <button
-                class="btn btn-online"
-                onclick="enterOnline()"
-            >
-                🌐 ENTRAR ONLINE
-            </button>
+<!-- =====================================================
+     APP
+===================================================== -->
 
-        </div>
+<div id="app">
 
+  <!-- ================= LEFT ================= -->
 
-        <div class="login-divider">
-            ─────── O ───────
-        </div>
+  <div id="leftPanel">
 
+    <div class="panel">
 
-        <button
-            class="btn btn-offline"
-            onclick="enterOffline()"
-        >
-            🎮 ENTRAR OFFLINE
-        </button>
+      <h3>👥 Jugadores</h3>
 
-
-        <div
-            class="small"
-            style="margin-top:10px"
-        >
-            En offline puedes crear todos
-            los jugadores manualmente.
-        </div>
+      <div
+        id="playersList"
+        class="players-list"
+      >
+      </div>
 
     </div>
 
-</div>
+    <div class="panel">
 
+      <h3>➕ Crear jugador</h3>
 
+      <label class="input-label">
+        Nombre
+      </label>
 
-<!-- =======================================================
-     APP
-======================================================= -->
+      <input
+        id="newPlayerName"
+        type="text"
+        maxlength="15"
+        placeholder="Nombre"
+      >
 
-<div id="appContainer">
+      <h3 style="margin-top:12px;">
+        🎨 Color
+      </h3>
 
+      <div
+        id="colors"
+        class="colors"
+      >
+      </div>
 
-    <!-- IZQUIERDA -->
+      <button
+        class="action add"
+        onclick="addPlayer()"
+      >
+        ➕ AGREGAR JUGADOR
+      </button>
 
-    <aside id="leftSidebar">
+    </div>
 
+  </div>
 
-        <div class="panel">
 
-            <h3 class="panel-title">
-                🎮 Modo
-            </h3>
+  <!-- ================= GAME ================= -->
 
-            <div
-                id="modeText"
-                style="
-                    text-align:center;
-                    color:#2ed573;
-                    font-weight:bold;
-                "
-            >
-                ---
-            </div>
+  <div id="gamePanel">
 
-        </div>
+    <div id="gameTitle">
+      ⚔️ Arena Multijugador Offline
+    </div>
 
+    <div id="canvasWrapper">
 
-        <div class="panel">
+      <canvas
+        id="gameCanvas"
+        width="600"
+        height="600"
+      ></canvas>
 
-            <h3 class="panel-title">
-                👥 Jugadores
-            </h3>
+    </div>
 
-            <div
-                class="small"
-                style="margin-bottom:8px"
-            >
-                Orden de entrada
-            </div>
+    <div id="status">
+      Agrega al menos 2 jugadores.
+    </div>
 
-            <div id="playersList"></div>
+    <div id="timer">
+      Batalla detenida
+    </div>
 
-        </div>
+  </div>
 
 
-    </aside>
+  <!-- ================= RIGHT ================= -->
 
+  <div id="rightPanel">
 
+    <div class="panel">
 
-    <!-- ARENA -->
+      <h3>🎁 Objetos en la arena</h3>
 
-    <main id="gameContainer">
+      <div class="object-list">
 
-        <h2 id="gameTitle">
-            ⚔️ Arena de Bolas
-        </h2>
+        <div class="object">🔫 Pistola</div>
+        <div class="object">🔫 Escopeta</div>
+        <div class="object">🔫 Fusil</div>
+        <div class="object">🏹 Arco</div>
 
+        <div class="object">🔪 Cuchillo</div>
+        <div class="object">🗡️ Daga</div>
+        <div class="object">⚔️ Espadas</div>
 
-        <div id="canvasWrapper">
+      </div>
 
-            <canvas
-                id="gameCanvas"
-                width="600"
-                height="600"
-            ></canvas>
+      <p
+        style="
+          font-size:11px;
+          color:#888;
+          text-align:center;
+          margin-bottom:0;
+        "
+      >
+        Máximo 5 objetos.
+        Nuevos objetos cada 4 segundos.
+      </p>
 
-        </div>
+    </div>
 
-
-        <div id="statusText">
-            Agrega jugadores para comenzar.
-        </div>
-
-
-        <div id="weaponStatus"></div>
-
-
-        <div id="objectInfo">
-            🎁 Objetos: 0/5
-        </div>
-
-    </main>
-
-
-
-    <!-- DERECHA -->
-
-    <aside id="rightSidebar">
-
-
-        <!-- COLORES -->
-
-        <div class="panel">
-
-            <h3 class="panel-title">
-                🎨 Elegir bola
-            </h3>
-
-            <div
-                class="small"
-                style="margin-bottom:8px"
-            >
-                Selecciona el color del
-                siguiente jugador.
-            </div>
-
-            <div id="colors"></div>
-
-        </div>
-
-
-
-        <!-- OFFLINE -->
-
-        <div
-            id="offlinePanel"
-            class="panel"
-        >
-
-            <h3 class="panel-title">
-                ➕ Crear jugador
-            </h3>
-
-            <input
-                id="playerName"
-                type="text"
-                maxlength="15"
-                placeholder="Nombre del jugador"
-            >
-
-            <button
-                class="btn btn-green"
-                onclick="addPlayer()"
-            >
-                AGREGAR JUGADOR
-            </button>
-
-        </div>
-
-
-
-        <!-- ONLINE -->
-
-        <div
-            id="onlinePanel"
-            class="panel hidden"
-        >
-
-            <h3 class="panel-title">
-                💰 Apuesta
-            </h3>
-
-            <input
-                id="bet"
-                type="number"
-                min="10"
-                step="10"
-                value="100"
-            >
-
-            <button
-                class="btn btn-orange"
-                onclick="updateOnlinePlayer()"
-            >
-                ACTUALIZAR APUESTA
-            </button>
-
-        </div>
-
-
-
-        <!-- BATALLA -->
-
-        <div class="panel">
-
-            <button
-                id="startButton"
-                class="btn btn-green"
-                disabled
-                onclick="handleStartButton()"
-            >
-                NECESITAS 2 JUGADORES
-            </button>
-
-
-            <button
-                class="btn btn-dark"
-                style="margin-top:7px"
-                onclick="backToLogin()"
-            >
-                ← VOLVER
-            </button>
-
-        </div>
-
-
-
-        <!-- ARMAS -->
-
-        <div class="panel">
-
-            <h3 class="panel-title">
-                🎁 Objetos disponibles
-            </h3>
-
-            <div id="weaponList">
-
-                <div class="weaponItem">
-                    🔫<br>Pistola
-                </div>
-
-                <div class="weaponItem">
-                    💥<br>Escopeta
-                </div>
-
-                <div class="weaponItem">
-                    🔫<br>Subfusil
-                </div>
-
-                <div class="weaponItem">
-                    🏹<br>Arco
-                </div>
-
-                <div class="weaponItem">
-                    🔪<br>Cuchillo
-                </div>
-
-                <div class="weaponItem">
-                    🗡️<br>Daga
-                </div>
-
-                <div class="weaponItem">
-                    ⚔️<br>Espada
-                </div>
-
-                <div class="weaponItem">
-                    ⚔️<br>Pesada
-                </div>
-
-            </div>
-
-        </div>
-
-
-    </aside>
+    <div class="panel">
+
+      <button
+        id="startBtn"
+        class="action start"
+        onclick="startBattle()"
+      >
+        ⚔️ INICIAR BATALLA
+      </button>
+
+      <button
+        class="action reset"
+        onclick="resetBattle()"
+      >
+        🔄 REINICIAR
+      </button>
+
+    </div>
+
+  </div>
 
 </div>
-
 
 
 <script>
 
-/* =========================================================
+/* =====================================================
    CANVAS
-========================================================= */
+===================================================== */
 
-const canvas=
-    document.getElementById(
-        "gameCanvas"
-    );
+const canvas =
+  document.getElementById("gameCanvas");
 
-const ctx=
-    canvas.getContext("2d");
+const ctx =
+  canvas.getContext("2d");
 
+let W = canvas.width;
+let H = canvas.height;
 
-let centerX=300;
-let centerY=300;
+let centerX = W / 2;
+let centerY = H / 2;
 
-let arenaRadius=270;
-
-
-function resizeCanvas(){
-
-    const rect=
-        canvas.parentElement
-            .getBoundingClientRect();
-
-    const size=
-        Math.max(
-            100,
-            Math.floor(
-                rect.width
-            )
-        );
+let arenaRadius = 280;
 
 
-    canvas.width=size;
-    canvas.height=size;
-
-    centerX=size/2;
-    centerY=size/2;
-
-    arenaRadius=
-        size/2-18;
-
-}
-
-
-window.addEventListener(
-    "resize",
-    resizeCanvas
-);
-
-window.addEventListener(
-    "orientationchange",
-    ()=>{
-        setTimeout(
-            resizeCanvas,
-            150
-        );
-    }
-);
-
-resizeCanvas();
-
-
-/* =========================================================
-   VARIABLES
-========================================================= */
-
-let mode=null;
-
-let players=[];
-
-let balls=[];
-
-let objects=[];
-
-let projectiles=[];
-
-let gameState="LOBBY";
-
-let selectedColor=0;
-
-let respawnTimer=null;
-
-
-/* =========================================================
+/* =====================================================
    COLORES
-========================================================= */
+===================================================== */
 
-const COLORS=[
+const COLORS = [
 
-    {
-        name:"Roja",
-        hex:"#ff4757",
-        emoji:"🔴"
-    },
+  {
+    name:"Roja",
+    hex:"#ff4757",
+    emoji:"🔴"
+  },
 
-    {
-        name:"Verde",
-        hex:"#2ed573",
-        emoji:"🟢"
-    },
+  {
+    name:"Verde",
+    hex:"#2ed573",
+    emoji:"🟢"
+  },
 
-    {
-        name:"Amarilla",
-        hex:"#eccc68",
-        emoji:"🟡"
-    },
+  {
+    name:"Amarilla",
+    hex:"#eccc68",
+    emoji:"🟡"
+  },
 
-    {
-        name:"Azul",
-        hex:"#1e90ff",
-        emoji:"🔵"
-    },
+  {
+    name:"Azul",
+    hex:"#1e90ff",
+    emoji:"🔵"
+  },
 
-    {
-        name:"Morada",
-        hex:"#a55eea",
-        emoji:"🟣"
-    },
+  {
+    name:"Morada",
+    hex:"#a55eea",
+    emoji:"🟣"
+  },
 
-    {
-        name:"Naranja",
-        hex:"#ff7f50",
-        emoji:"🟠"
-    },
+  {
+    name:"Naranja",
+    hex:"#ff7f50",
+    emoji:"🟠"
+  },
 
-    {
-        name:"Rosa",
-        hex:"#ff6b81",
-        emoji:"🩷"
-    },
+  {
+    name:"Rosa",
+    hex:"#ff6b81",
+    emoji:"🩷"
+  },
 
-    {
-        name:"Cyan",
-        hex:"#00d2d3",
-        emoji:"🩵"
-    }
+  {
+    name:"Cyan",
+    hex:"#00d2d3",
+    emoji:"🩵"
+  }
 
 ];
 
 
-/* =========================================================
+/* =====================================================
    ARMAS
-========================================================= */
+===================================================== */
 
-const WEAPONS={
+const WEAPONS = [
 
-    pistol:{
-        name:"Pistola",
-        emoji:"🔫",
-        duration:8000
-    },
+  {
+    id:"pistol",
+    name:"Pistola",
+    emoji:"🔫"
+  },
 
-    shotgun:{
-        name:"Escopeta",
-        emoji:"💥",
-        duration:8000
-    },
+  {
+    id:"shotgun",
+    name:"Escopeta",
+    emoji:"🔫"
+  },
 
-    smg:{
-        name:"Subfusil",
-        emoji:"🔫",
-        duration:8000
-    },
+  {
+    id:"rifle",
+    name:"Fusil",
+    emoji:"🔫"
+  },
 
-    bow:{
-        name:"Arco",
-        emoji:"🏹",
-        duration:8000
-    },
+  {
+    id:"bow",
+    name:"Arco",
+    emoji:"🏹"
+  },
 
-    knife:{
-        name:"Cuchillo",
-        emoji:"🔪",
-        duration:8000
-    },
+  {
+    id:"knife",
+    name:"Cuchillo",
+    emoji:"🔪"
+  },
 
-    dagger:{
-        name:"Daga",
-        emoji:"🗡️",
-        duration:8000
-    },
+  {
+    id:"dagger",
+    name:"Daga",
+    emoji:"🗡️"
+  },
 
-    sword:{
-        name:"Espada",
-        emoji:"⚔️",
-        duration:8000
-    },
+  {
+    id:"swords",
+    name:"Espadas",
+    emoji:"⚔️"
+  }
 
-    heavySword:{
-        name:"Espada pesada",
-        emoji:"⚔️",
-        duration:8000
-    }
-
-};
+];
 
 
-const WEAPON_KEYS=
-    Object.keys(WEAPONS);
+/* =====================================================
+   ESTADO
+===================================================== */
+
+let players = [];
+
+let selectedColor = 0;
+
+let battleRunning = false;
+
+let battleFinished = false;
+
+let gameTime = 0;
+
+let lastTime = 0;
+
+let weaponObjects = [];
+
+let projectiles = [];
+
+let effects = [];
+
+let nextObjectSpawn = 0;
+
+let nextWeaponId = 1;
 
 
-/* =========================================================
-   OBJETO
-========================================================= */
+/* =====================================================
+   UTILIDADES
+===================================================== */
 
-class WorldObject{
+function random(min,max){
 
-    constructor(type){
-
-        this.type=type;
-
-        this.radius=16;
-
-        const angle=
-            Math.random()*
-            Math.PI*2;
-
-        const distance=
-            Math.random()*
-            (arenaRadius-55);
-
-        this.x=
-            centerX+
-            Math.cos(angle)*
-            distance;
-
-        this.y=
-            centerY+
-            Math.sin(angle)*
-            distance;
-
-    }
-
-
-    draw(){
-
-        const weapon=
-            WEAPONS[this.type];
-
-        ctx.save();
-
-        ctx.beginPath();
-
-        ctx.arc(
-            this.x,
-            this.y,
-            this.radius,
-            0,
-            Math.PI*2
-        );
-
-        ctx.fillStyle="#252538";
-
-        ctx.fill();
-
-        ctx.strokeStyle="#ffbd2e";
-
-        ctx.lineWidth=2;
-
-        ctx.stroke();
-
-
-        ctx.font=
-            Math.max(
-                14,
-                this.radius
-            )+
-            "px sans-serif";
-
-        ctx.textAlign="center";
-        ctx.textBaseline="middle";
-
-        ctx.fillText(
-            weapon.emoji,
-            this.x,
-            this.y
-        );
-
-        ctx.restore();
-
-    }
+  return Math.random() *
+    (max-min) + min;
 
 }
 
 
-/* =========================================================
-   PROYECTIL
-========================================================= */
+function randomInt(min,max){
 
-class Projectile{
-
-    constructor(
-        x,
-        y,
-        angle,
-        speed,
-        damage,
-        owner,
-        options={}
-    ){
-
-        this.x=x;
-        this.y=y;
-
-        this.vx=
-            Math.cos(angle)*
-            speed;
-
-        this.vy=
-            Math.sin(angle)*
-            speed;
-
-        this.radius=
-            options.radius||4;
-
-        this.damage=damage;
-
-        this.owner=owner;
-
-        this.color=
-            options.color||"#fff";
-
-        this.type=
-            options.type||"bullet";
-
-        this.effect=
-            options.effect||null;
-
-        this.explosion=
-            options.explosion||false;
-
-        this.life=
-            options.life||4000;
-
-        this.created=
-            performance.now();
-
-        this.active=true;
-
-        this.hitIds=new Set();
-
-    }
-
-
-    update(dt){
-
-        if(!this.active)
-            return;
-
-
-        this.x+=
-            this.vx*
-            dt/16.67;
-
-        this.y+=
-            this.vy*
-            dt/16.67;
-
-
-        if(
-            performance.now()-
-            this.created>
-            this.life
-        ){
-
-            this.active=false;
-
-        }
-
-
-        const d=
-            Math.hypot(
-                this.x-centerX,
-                this.y-centerY
-            );
-
-
-        if(
-            d>
-            arenaRadius-this.radius
-        ){
-
-            this.active=false;
-
-        }
-
-    }
-
-
-    draw(){
-
-        if(!this.active)
-            return;
-
-
-        ctx.save();
-
-        ctx.beginPath();
-
-        ctx.arc(
-            this.x,
-            this.y,
-            this.radius,
-            0,
-            Math.PI*2
-        );
-
-        ctx.fillStyle=
-            this.color;
-
-        ctx.fill();
-
-        ctx.restore();
-
-    }
+  return Math.floor(
+    random(min,max+1)
+  );
 
 }
 
 
-/* =========================================================
-   BOLA
-========================================================= */
+function distance(a,b){
 
-class Ball{
+  const dx = b.x-a.x;
 
-    constructor(player,index){
+  const dy = b.y-a.y;
 
-        this.id=
-            Math.random()
-            .toString(36)
-            .slice(2);
-
-
-        this.player=player;
-
-        this.name=player.name;
-
-        this.color=
-            COLORS[player.color];
-
-        this.radius=
-            Math.max(
-                13,
-                arenaRadius*.045
-            );
-
-
-        this.health=100;
-
-        this.maxHealth=100;
-
-
-        const angle=
-            index*
-            (
-                Math.PI*2/
-                players.length
-            );
-
-
-        const distance=
-            arenaRadius*.62;
-
-
-        this.x=
-            centerX+
-            Math.cos(angle)*
-            distance;
-
-        this.y=
-            centerY+
-            Math.sin(angle)*
-            distance;
-
-
-        const direction=
-            Math.atan2(
-                centerY-this.y,
-                centerX-this.x
-            );
-
-
-        this.speed=
-            Math.max(
-                1.5,
-                arenaRadius*.008
-            );
-
-
-        this.vx=
-            Math.cos(direction)*
-            this.speed;
-
-        this.vy=
-            Math.sin(direction)*
-            this.speed;
-
-
-        this.weapon=null;
-
-        this.weaponStarted=0;
-
-        this.weaponState=null;
-
-        this.target=null;
-
-        this.shield=false;
-
-        this.burnUntil=0;
-
-        this.poisonUntil=0;
-
-        this.freezeUntil=0;
-
-        this.bleedUntil=0;
-
-        this.stunnedUntil=0;
-
-        this.slowUntil=0;
-
-        this.nextEffectDamage=0;
-
-        this.dead=false;
-
-    }
-
-
-    update(dt){
-
-        if(this.dead)
-            return;
-
-
-        const now=
-            performance.now();
-
-
-        /* EFECTOS */
-
-        if(
-            now<
-            this.burnUntil
-        ){
-
-            if(
-                now>
-                this.nextEffectDamage
-            ){
-
-                this.health-=1.5;
-
-                this.nextEffectDamage=
-                    now+500;
-
-            }
-
-        }
-
-
-        if(
-            now<
-            this.poisonUntil
-        ){
-
-            if(
-                now>
-                this.nextEffectDamage
-            ){
-
-                this.health-=1;
-
-                this.nextEffectDamage=
-                    now+700;
-
-            }
-
-        }
-
-
-        if(
-            now<
-            this.bleedUntil
-        ){
-
-            if(
-                now>
-                this.nextEffectDamage
-            ){
-
-                this.health-=2;
-
-                this.nextEffectDamage=
-                    now+500;
-
-            }
-
-        }
-
-
-        if(
-            this.health<=0
-        ){
-
-            this.health=0;
-
-            this.dead=true;
-
-            return;
-
-        }
-
-
-        /* MOVIMIENTO */
-
-        let multiplier=1;
-
-
-        if(
-            now<
-            this.freezeUntil
-        ){
-
-            multiplier=.15;
-
-        }
-
-
-        if(
-            now<
-            this.stunnedUntil
-        ){
-
-            multiplier=0;
-
-        }
-
-
-        if(
-            now<
-            this.slowUntil
-        ){
-
-            multiplier*=.5;
-
-        }
-
-
-        this.x+=
-            this.vx*
-            multiplier*
-            dt/16.67;
-
-        this.y+=
-            this.vy*
-            multiplier*
-            dt/16.67;
-
-
-        /* BORDE */
-
-        const dx=
-            this.x-centerX;
-
-        const dy=
-            this.y-centerY;
-
-        const distance=
-            Math.hypot(dx,dy);
-
-
-        if(
-            distance+
-            this.radius>
-            arenaRadius
-        ){
-
-            const nx=
-                dx/
-                (distance||1);
-
-            const ny=
-                dy/
-                (distance||1);
-
-
-            const dot=
-                this.vx*nx+
-                this.vy*ny;
-
-
-            this.vx-=
-                2*
-                dot*
-                nx;
-
-            this.vy-=
-                2*
-                dot*
-                ny;
-
-
-            this.x=
-                centerX+
-                nx*
-                (
-                    arenaRadius-
-                    this.radius
-                );
-
-            this.y=
-                centerY+
-                ny*
-                (
-                    arenaRadius-
-                    this.radius
-                );
-
-        }
-
-
-        /* ARMA */
-
-        if(this.weapon){
-
-            updateWeapon(
-                this,
-                now
-            );
-
-        }
-
-    }
-
-
-    draw(){
-
-        if(this.dead)
-            return;
-
-
-        ctx.save();
-
-
-        /* BOLA */
-
-        ctx.beginPath();
-
-        ctx.arc(
-            this.x,
-            this.y,
-            this.radius,
-            0,
-            Math.PI*2
-        );
-
-        ctx.fillStyle=
-            this.color.hex;
-
-        ctx.fill();
-
-        ctx.strokeStyle="#fff";
-
-        ctx.lineWidth=2;
-
-        ctx.stroke();
-
-
-        /* ESCUDO */
-
-        if(this.shield){
-
-            ctx.beginPath();
-
-            ctx.arc(
-                this.x,
-                this.y,
-                this.radius+7,
-                0,
-                Math.PI*2
-            );
-
-            ctx.strokeStyle=
-                "#70d6ff";
-
-            ctx.lineWidth=3;
-
-            ctx.stroke();
-
-        }
-
-
-        /* NOMBRE */
-
-        ctx.font=
-            "bold "+
-            Math.max(
-                9,
-                arenaRadius*.035
-            )+
-            "px sans-serif";
-
-        ctx.textAlign="center";
-
-        ctx.fillStyle="#fff";
-
-        ctx.fillText(
-            this.name,
-            this.x,
-            this.y-
-            this.radius-
-            10
-        );
-
-
-        /* VIDA */
-
-        const barWidth=
-            this.radius*2.5;
-
-        ctx.fillStyle="#551111";
-
-        ctx.fillRect(
-            this.x-barWidth/2,
-            this.y-this.radius-6,
-            barWidth,
-            4
-        );
-
-
-        ctx.fillStyle="#2ed573";
-
-        ctx.fillRect(
-            this.x-barWidth/2,
-            this.y-this.radius-6,
-            barWidth*
-            (
-                this.health/100
-            ),
-            4
-        );
-
-
-        /* EFECTOS */
-
-        ctx.font="13px sans-serif";
-
-        if(
-            this.burnUntil>
-            performance.now()
-        ){
-
-            ctx.fillText(
-                "🔥",
-                this.x+
-                this.radius+
-                5,
-                this.y-8
-            );
-
-        }
-
-
-        if(
-            this.poisonUntil>
-            performance.now()
-        ){
-
-            ctx.fillText(
-                "☠️",
-                this.x+
-                this.radius+
-                5,
-                this.y+8
-            );
-
-        }
-
-
-        if(
-            this.freezeUntil>
-            performance.now()
-        ){
-
-            ctx.fillText(
-                "🧊",
-                this.x-
-                this.radius-
-                5,
-                this.y-8
-            );
-
-        }
-
-
-        if(
-            this.bleedUntil>
-            performance.now()
-        ){
-
-            ctx.fillText(
-                "🩸",
-                this.x-
-                this.radius-
-                5,
-                this.y+8
-            );
-
-        }
-
-
-        ctx.restore();
-
-    }
+  return Math.sqrt(
+    dx*dx + dy*dy
+  );
 
 }
 
 
-/* =========================================================
-   ENTRAR OFFLINE
-========================================================= */
+function clamp(v,min,max){
+
+  return Math.max(
+    min,
+    Math.min(max,v)
+  );
+
+}
+
+
+/* =====================================================
+   LOGIN
+===================================================== */
 
 function enterOffline(){
 
-    mode="OFFLINE";
+  const name =
+    document
+      .getElementById("firstPlayerName")
+      .value
+      .trim();
 
-    players=[];
+  if(!name){
 
-    balls=[];
-
-    objects=[];
-
-    projectiles=[];
-
-    gameState="LOBBY";
-
-
-    document.getElementById(
-        "loginScreen"
-    ).style.display="none";
-
-
-    document.getElementById(
-        "appContainer"
-    ).style.display="flex";
-
-
-    document.getElementById(
-        "modeText"
-    ).textContent=
-        "🎮 MODO OFFLINE";
-
-
-    document.getElementById(
-        "offlinePanel"
-    ).classList.remove(
-        "hidden"
+    alert(
+      "Escribe el nombre del primer jugador."
     );
 
+    return;
+  }
 
-    document.getElementById(
-        "onlinePanel"
-    ).classList.add(
-        "hidden"
-    );
+  document
+    .getElementById("loginScreen")
+    .style.display="none";
 
+  document
+    .getElementById("app")
+    .style.display="grid";
 
-    renderColors();
+  addPlayerDirect(
+    name,
+    0
+  );
 
-    renderPlayers();
+  resizeCanvas();
 
-    validateStart();
+  renderColors();
 
-    resizeCanvas();
+  renderPlayers();
+
+  requestAnimationFrame(loop);
 
 }
 
 
-/* =========================================================
-   ENTRAR ONLINE
-========================================================= */
-
-function enterOnline(){
-
-    const name=
-        document.getElementById(
-            "usernameInput"
-        ).value.trim();
-
-
-    if(!name){
-
-        alert(
-            "Escribe tu nombre."
-        );
-
-        return;
-
-    }
-
-
-    mode="ONLINE";
-
-
-    players=[
-
-        {
-            name:name,
-            color:selectedColor,
-            bet:100
-        }
-
-    ];
-
-
-    balls=[];
-
-    objects=[];
-
-    projectiles=[];
-
-    gameState="LOBBY";
-
-
-    document.getElementById(
-        "loginScreen"
-    ).style.display="none";
-
-
-    document.getElementById(
-        "appContainer"
-    ).style.display="flex";
-
-
-    const room=
-        document.getElementById(
-            "roomInput"
-        ).value
-        .trim()
-        .toUpperCase();
-
-
-    document.getElementById(
-        "modeText"
-    ).textContent=
-        "🌐 ONLINE • "+
-        room;
-
-
-    document.getElementById(
-        "offlinePanel"
-    ).classList.add(
-        "hidden"
-    );
-
-
-    document.getElementById(
-        "onlinePanel"
-    ).classList.remove(
-        "hidden"
-    );
-
-
-    renderColors();
-
-    renderPlayers();
-
-    validateStart();
-
-    resizeCanvas();
-
-}
-
-
-/* =========================================================
+/* =====================================================
    COLORES
-========================================================= */
+===================================================== */
 
 function renderColors(){
 
-    const container=
-        document.getElementById(
-            "colors"
-        );
+  const container =
+    document.getElementById("colors");
 
+  container.innerHTML="";
 
-    container.innerHTML="";
+  COLORS.forEach(
+    (color,index)=>{
 
+      const btn =
+        document.createElement("button");
 
-    COLORS.forEach(
-        (color,index)=>{
+      btn.className =
+        "color-btn";
 
-            const used=
-                players.some(
-                    p=>
-                        p.color===
-                        index
-                );
+      if(index === selectedColor){
 
+        btn.classList.add("selected");
 
-            const div=
-                document.createElement(
-                    "div"
-                );
+      }
 
+      btn.onclick=()=>{
 
-            div.className=
-                "color "+
-                (
-                    selectedColor===
-                    index
-                    ?"selected "
-                    :""
-                )+
-                (
-                    used
-                    ?"used"
-                    :""
-                );
+        selectedColor=index;
 
+        renderColors();
 
-            div.innerHTML=`
+      };
 
-                <div
-                    class="color-dot"
-                    style="
-                        background:
-                        ${color.hex}
-                    "
-                ></div>
+      btn.innerHTML=`
 
-                <span>
-                    ${color.name}
-                </span>
+        <div
+          class="color-dot"
+          style="background:${color.hex}"
+        ></div>
 
-            `;
+        ${color.name}
 
+      `;
 
-            div.addEventListener(
-                "click",
-                ()=>{
+      container.appendChild(btn);
 
-                    if(
-                        mode===
-                        "OFFLINE" &&
-                        used
-                    )
-                        return;
-
-
-                    selectedColor=
-                        index;
-
-
-                    renderColors();
-
-                }
-            );
-
-
-            container.appendChild(
-                div
-            );
-
-        }
-    );
+    }
+  );
 
 }
 
 
-/* =========================================================
+/* =====================================================
    AGREGAR JUGADOR
-========================================================= */
+===================================================== */
 
 function addPlayer(){
 
-    if(players.length>=8){
+  const input =
+    document
+      .getElementById("newPlayerName");
 
-        alert(
-            "Máximo 8 jugadores."
-        );
+  const name =
+    input.value.trim();
 
-        return;
+  if(!name){
 
-    }
-
-
-    const input=
-        document.getElementById(
-            "playerName"
-        );
-
-
-    const name=
-        input.value.trim();
-
-
-    if(!name){
-
-        alert(
-            "Escribe el nombre."
-        );
-
-        return;
-
-    }
-
-
-    const nameExists=
-        players.some(
-            p=>
-                p.name.toLowerCase()===
-                name.toLowerCase()
-        );
-
-
-    if(nameExists){
-
-        alert(
-            "Ese nombre ya existe."
-        );
-
-        return;
-
-    }
-
-
-    const colorExists=
-        players.some(
-            p=>
-                p.color===
-                selectedColor
-        );
-
-
-    if(colorExists){
-
-        alert(
-            "Ese color ya está ocupado."
-        );
-
-        return;
-
-    }
-
-
-    players.push({
-
-        name:name,
-
-        color:selectedColor,
-
-        bet:0
-
-    });
-
-
-    input.value="";
-
-
-    const nextColor=
-        COLORS.findIndex(
-            (_,i)=>
-                !players.some(
-                    p=>
-                        p.color===i
-                )
-        );
-
-
-    if(nextColor!==-1)
-        selectedColor=
-            nextColor;
-
-
-    renderColors();
-
-    renderPlayers();
-
-    validateStart();
-
-}
-
-
-/* =========================================================
-   ELIMINAR JUGADOR
-========================================================= */
-
-function removePlayer(index){
-
-    if(
-        gameState===
-        "PLAYING"
-    )
-        return;
-
-
-    players.splice(
-        index,
-        1
+    alert(
+      "Escribe un nombre."
     );
 
+    return;
+  }
 
-    renderPlayers();
+  if(players.some(
+    p => p.name.toLowerCase()
+      === name.toLowerCase()
+  )){
 
-    renderColors();
+    alert(
+      "Ese nombre ya existe."
+    );
 
-    validateStart();
+    return;
+  }
+
+  addPlayerDirect(
+    name,
+    selectedColor
+  );
+
+  input.value="";
+
+  renderPlayers();
 
 }
 
 
-/* =========================================================
+/* =====================================================
+   CREAR JUGADOR
+===================================================== */
+
+function addPlayerDirect(
+  name,
+  colorIndex
+){
+
+  if(players.length >= 8){
+
+    alert(
+      "Máximo 8 jugadores."
+    );
+
+    return;
+  }
+
+  const color =
+    COLORS[colorIndex];
+
+  players.push({
+
+    id:
+      Date.now() +
+      Math.random(),
+
+    name:name,
+
+    colorIndex:colorIndex,
+
+    color:color.hex,
+
+    emoji:color.emoji,
+
+    health:100,
+
+    maxHealth:100,
+
+    radius:15,
+
+    x:0,
+
+    y:0,
+
+    vx:0,
+
+    vy:0,
+
+    speed:
+      random(1.8,2.6),
+
+    alive:true,
+
+    weapon:null,
+
+    weaponTimer:0,
+
+    weaponCooldown:0,
+
+    aiming:false,
+
+    aimTimer:0,
+
+    target:null,
+
+    shield:0,
+
+    burn:0,
+
+    poison:0,
+
+    freeze:0,
+
+    bleed:0
+
+  });
+
+}
+
+
+/* =====================================================
    LISTA
-========================================================= */
+===================================================== */
 
 function renderPlayers(){
 
-    const container=
-        document.getElementById(
-            "playersList"
-        );
+  const list =
+    document
+      .getElementById("playersList");
+
+  list.innerHTML="";
+
+  players.forEach(
+    (p,index)=>{
+
+      const div =
+        document.createElement("div");
+
+      div.className="player";
+
+      div.innerHTML=`
+
+        <div
+          class="player-color"
+          style="background:${p.color}"
+        ></div>
+
+        <div class="player-name">
+
+          #${index+1}
+          ${p.name}
+          ${p.emoji}
+
+        </div>
+
+        <button
+          class="remove-player"
+          onclick="removePlayer(${index})"
+        >
+          ×
+        </button>
+
+      `;
+
+      list.appendChild(div);
+
+    }
+  );
+
+}
 
 
-    container.innerHTML="";
+/* =====================================================
+   ELIMINAR
+===================================================== */
 
+function removePlayer(index){
 
-    players.forEach(
-        (player,index)=>{
+  if(battleRunning){
 
-            const color=
-                COLORS[
-                    player.color
-                ];
-
-
-            const div=
-                document.createElement(
-                    "div"
-                );
-
-
-            div.className="player";
-
-
-            div.innerHTML=`
-
-                <b>
-                    #${index+1}
-                </b>
-
-                <span>
-                    ${color.emoji}
-                </span>
-
-                <strong
-                    class="player-name"
-                >
-                    ${escapeHTML(
-                        player.name
-                    )}
-                </strong>
-
-                ${
-                    mode===
-                    "OFFLINE"
-                    ?`
-                        <button
-                            onclick=
-                            "removePlayer(${index})"
-                        >
-                            ×
-                        </button>
-                    `
-                    :""
-                }
-
-            `;
-
-
-            container.appendChild(
-                div
-            );
-
-        }
+    alert(
+      "No puedes modificar jugadores durante la batalla."
     );
 
-}
+    return;
+  }
 
+  players.splice(index,1);
 
-/* =========================================================
-   APUESTA ONLINE
-========================================================= */
-
-function updateOnlinePlayer(){
-
-    if(mode!=="ONLINE")
-        return;
-
-
-    const bet=
-        parseInt(
-            document.getElementById(
-                "bet"
-            ).value
-        )||100;
-
-
-    players[0].bet=
-        Math.max(
-            10,
-            bet
-        );
-
-
-    renderPlayers();
+  renderPlayers();
 
 }
 
 
-/* =========================================================
-   VALIDAR
-========================================================= */
-
-function validateStart(){
-
-    const button=
-        document.getElementById(
-            "startButton"
-        );
-
-
-    if(players.length<2){
-
-        button.disabled=true;
-
-        button.textContent=
-            "NECESITAS 2 JUGADORES";
-
-        return;
-
-    }
-
-
-    button.disabled=false;
-
-    button.textContent=
-        "⚔️ INICIAR BATALLA";
-
-}
-
-
-/* =========================================================
-   BOTÓN BATALLA
-========================================================= */
-
-function handleStartButton(){
-
-    if(
-        gameState===
-        "FINISHED"
-    ){
-
-        startBattle();
-
-        return;
-
-    }
-
-
-    if(
-        gameState===
-        "LOBBY"
-    ){
-
-        startBattle();
-
-    }
-
-}
-
-
-/* =========================================================
-   INICIAR
-========================================================= */
-
-function startBattle(){
-
-    if(players.length<2)
-        return;
-
-
-    gameState=
-        "PLAYING";
-
-
-    balls=
-        players.map(
-            (player,index)=>
-                new Ball(
-                    player,
-                    index
-                )
-        );
-
-
-    objects=[];
-
-    projectiles=[];
-
-
-    spawnInitialObjects();
-
-
-    const button=
-        document.getElementById(
-            "startButton"
-        );
-
-
-    button.disabled=true;
-
-    button.textContent=
-        "⚔️ BATALLA EN CURSO";
-
-
-    document.getElementById(
-        "statusText"
-    ).textContent=
-        "⚔️ ¡PELEA EN CURSO!";
-
-
-    resizeCanvas();
-
-}
-
-
-/* =========================================================
-   CREAR 5 OBJETOS
-========================================================= */
-
-function spawnInitialObjects(){
-
-    while(
-        objects.length<5
-    ){
-
-        spawnRandomObject();
-
-    }
-
-
-    updateObjectInfo();
-
-}
-
-
-/* =========================================================
-   OBJETO ALEATORIO
-========================================================= */
-
-function spawnRandomObject(){
-
-    if(
-        objects.length>=5
-    )
-        return;
-
-
-    const type=
-        WEAPON_KEYS[
-            Math.floor(
-                Math.random()*
-                WEAPON_KEYS.length
-            )
-        ];
-
-
-    objects.push(
-        new WorldObject(
-            type
-        )
+/* =====================================================
+   RESIZE
+===================================================== */
+
+function resizeCanvas(){
+
+  const size =
+    Math.min(
+      window.innerWidth * .92,
+      620
     );
 
+  canvas.width=size;
 
-    updateObjectInfo();
+  canvas.height=size;
 
-}
+  W=size;
 
+  H=size;
 
-/* =========================================================
-   RESPAWN OBJETO
-========================================================= */
+  centerX=W/2;
 
-function scheduleRespawn(){
+  centerY=H/2;
 
-    if(respawnTimer)
-        return;
-
-
-    respawnTimer=
-        setTimeout(
-            ()=>{
-
-                respawnTimer=null;
-
-
-                if(
-                    gameState===
-                    "PLAYING" &&
-                    objects.length<5
-                ){
-
-                    spawnRandomObject();
-
-                }
-
-            },
-            8000
-        );
+  arenaRadius =
+    (size/2)-18;
 
 }
 
-
-/* =========================================================
-   RECOGER OBJETO
-========================================================= */
-
-function pickupObject(
-    ball,
-    object,
-    index
-){
-
-    objects.splice(
-        index,
-        1
-    );
-
-
-    giveWeapon(
-        ball,
-        object.type
-    );
-
-
-    scheduleRespawn();
-
-    updateObjectInfo();
-
-}
-
-
-/* =========================================================
-   DAR ARMA
-========================================================= */
-
-function giveWeapon(
-    ball,
-    type
-){
-
-    ball.weapon=type;
-
-    ball.weaponStarted=
-        performance.now();
-
-
-    ball.weaponState={
-
-        nextShot:
-            performance.now()+3000,
-
-        shots:0,
-
-        bowStep:0,
-
-        impulses:
-            (
-                type===
-                "sword" ||
-                type===
-                "heavySword"
-            )
-            ?2
-            :3
-
-    };
-
-
-    ball.shield=
-        type===
-        "sword" ||
-        type===
-        "heavySword";
-
-
-    ball.target=null;
-
-}
-
-
-/* =========================================================
-   OBJETIVO
-========================================================= */
-
-function findTarget(ball){
-
-    let target=null;
-
-    let nearest=
-        Infinity;
-
-
-    for(
-        const other of balls
-    ){
-
-        if(
-            other===ball ||
-            other.dead
-        )
-            continue;
-
-
-        const d=
-            Math.hypot(
-                other.x-ball.x,
-                other.y-ball.y
-            );
-
-
-        if(d<nearest){
-
-            nearest=d;
-
-            target=other;
-
-        }
-
-    }
-
-
-    return target;
-
-}
-
-
-/* =========================================================
-   LASER
-========================================================= */
-
-function drawLaser(
-    ball,
-    target
-){
-
-    if(!target)
-        return;
-
-
-    ctx.save();
-
-
-    ctx.beginPath();
-
-    ctx.moveTo(
-        ball.x,
-        ball.y
-    );
-
-    ctx.lineTo(
-        target.x,
-        target.y
-    );
-
-
-    ctx.strokeStyle=
-        "rgba(255,60,60,.55)";
-
-
-    ctx.lineWidth=1;
-
-
-    ctx.stroke();
-
-
-    ctx.restore();
-
-}
-
-
-/* =========================================================
-   ARMAS
-========================================================= */
-
-function updateWeapon(
-    ball,
-    now
-){
-
-    const weapon=
-        ball.weapon;
-
-
-    if(
-        now-
-        ball.weaponStarted>
-        WEAPONS[weapon]
-            .duration
-    ){
-
-        ball.weapon=null;
-
-        ball.weaponState=null;
-
-        ball.shield=false;
-
-        return;
-
-    }
-
-
-    const target=
-        findTarget(ball);
-
-
-    ball.target=target;
-
-
-    if(target)
-        drawLaser(
-            ball,
-            target
-        );
-
-
-    if(!target)
-        return;
-
-
-    /* =====================================================
-       PISTOLA
-    ===================================================== */
-
-    if(
-        weapon===
-        "pistol"
-    ){
-
-        if(
-            now>=
-            ball.weaponState.nextShot
-        ){
-
-            shootBullet(
-                ball,
-                target,
-                8,
-                12
-            );
-
-
-            shootBullet(
-                ball,
-                target,
-                8,
-                12
-            );
-
-
-            ball.weaponState.nextShot=
-                now+3000;
-
-        }
-
-    }
-
-
-    /* =====================================================
-       ESCOPETA
-       5 BALAS × 2 DISPAROS
-    ===================================================== */
-
-    if(
-        weapon===
-        "shotgun"
-    ){
-
-        if(
-            ball.weaponState.shots<
-            2 &&
-            now>=
-            ball.weaponState.nextShot
-        ){
-
-            for(
-                let i=-2;
-                i<=2;
-                i++
-            ){
-
-                shootBullet(
-                    ball,
-                    target,
-                    7,
-                    16,
-                    i*.12
-                );
-
-            }
-
-
-            ball.weaponState.shots++;
-
-            ball.weaponState.nextShot=
-                now+3000;
-
-        }
-
-    }
-
-
-    /* =====================================================
-       SUBFUSIL
-       8 BALAS
-    ===================================================== */
-
-    if(
-        weapon===
-        "smg"
-    ){
-
-        if(
-            ball.weaponState.shots<
-            8 &&
-            now>=
-            ball.weaponState.nextShot
-        ){
-
-            shootBullet(
-                ball,
-                target,
-                10,
-                10
-            );
-
-
-            ball.weaponState.shots++;
-
-            ball.weaponState.nextShot=
-                now+130;
-
-        }
-
-    }
-
-
-    /* =====================================================
-       ARCO
-       FUEGO → VENENO → HIELO → EXPLOSIÓN
-    ===================================================== */
-
-    if(
-        weapon===
-        "bow"
-    ){
-
-        if(
-            ball.weaponState.bowStep<
-            4 &&
-            now>=
-            ball.weaponState.nextShot
-        ){
-
-            const effects=[
-                "burn",
-                "poison",
-                "freeze",
-                "explosion"
-            ];
-
-
-            shootArrow(
-                ball,
-                target,
-                effects[
-                    ball.weaponState
-                        .bowStep
-                ]
-            );
-
-
-            ball.weaponState
-                .bowStep++;
-
-
-            ball.weaponState.nextShot=
-                now+2000;
-
-        }
-
-    }
-
-
-    /* =====================================================
-       CUCHILLO
-    ===================================================== */
-
-    if(
-        weapon===
-        "knife"
-    ){
-
-        if(
-            ball.weaponState
-                .impulses>0 &&
-            now>=
-            ball.weaponState.nextShot
-        ){
-
-            throwBlade(
-                ball,
-                target,
-                "knife",
-                20
-            );
-
-
-            ball.weaponState
-                .impulses--;
-
-
-            ball.weaponState.nextShot=
-                now+700;
-
-        }
-
-    }
-
-
-    /* =====================================================
-       DAGA
-    ===================================================== */
-
-    if(
-        weapon===
-        "dagger"
-    ){
-
-        if(
-            ball.weaponState
-                .impulses>0 &&
-            now>=
-            ball.weaponState.nextShot
-        ){
-
-            throwBlade(
-                ball,
-                target,
-                "dagger",
-                18
-            );
-
-
-            ball.weaponState
-                .impulses--;
-
-
-            ball.weaponState.nextShot=
-                now+700;
-
-        }
-
-    }
-
-
-    /* =====================================================
-       ESPADA
-    ===================================================== */
-
-    if(
-        weapon===
-        "sword"
-    ){
-
-        if(
-            ball.weaponState
-                .impulses>0 &&
-            now>=
-            ball.weaponState.nextShot
-        ){
-
-            throwBlade(
-                ball,
-                target,
-                "sword",
-                28
-            );
-
-
-            ball.weaponState
-                .impulses--;
-
-
-            ball.weaponState.nextShot=
-                now+800;
-
-        }
-
-    }
-
-
-    /* =====================================================
-       ESPADA PESADA
-    ===================================================== */
-
-    if(
-        weapon===
-        "heavySword"
-    ){
-
-        if(
-            ball.weaponState
-                .impulses>0 &&
-            now>=
-            ball.weaponState.nextShot
-        ){
-
-            throwBlade(
-                ball,
-                target,
-                "heavySword",
-                40
-            );
-
-
-            ball.weaponState
-                .impulses--;
-
-
-            ball.weaponState.nextShot=
-                now+1000;
-
-        }
-
-    }
-
-}
-
-
-/* =========================================================
-   BALA
-========================================================= */
-
-function shootBullet(
-    ball,
-    target,
-    speed,
-    damage,
-    spread=0
-){
-
-    let angle=
-        Math.atan2(
-            target.y-ball.y,
-            target.x-ball.x
-        );
-
-
-    angle+=spread;
-
-
-    projectiles.push(
-        new Projectile(
-            ball.x,
-            ball.y,
-            angle,
-            speed,
-            damage,
-            ball,
-            {
-                type:"bullet",
-                radius:4,
-                color:"#fff"
-            }
-        )
-    );
-
-}
-
-
-/* =========================================================
-   ARCO
-========================================================= */
-
-function shootArrow(
-    ball,
-    target,
-    effect
-){
-
-    const angle=
-        Math.atan2(
-            target.y-ball.y,
-            target.x-ball.x
-        );
-
-
-    let color="#fff";
-
-
-    if(effect==="burn")
-        color="#ff4757";
-
-
-    if(effect==="poison")
-        color="#a55eea";
-
-
-    if(effect==="freeze")
-        color="#70d6ff";
-
-
-    if(effect==="explosion")
-        color="#ff9f1a";
-
-
-    projectiles.push(
-        new Projectile(
-            ball.x,
-            ball.y,
-            angle,
-            8,
-            12,
-            ball,
-            {
-                type:"arrow",
-                radius:5,
-                color:color,
-                effect:effect,
-                explosion:
-                    effect===
-                    "explosion"
-            }
-        )
-    );
-
-}
-
-
-/* =========================================================
-   CUCHILLO / DAGA / ESPADAS
-========================================================= */
-
-function throwBlade(
-    ball,
-    target,
-    type,
-    damage
-){
-
-    const angle=
-        Math.atan2(
-            target.y-ball.y,
-            target.x-ball.x
-        );
-
-
-    projectiles.push(
-        new Projectile(
-            ball.x,
-            ball.y,
-            angle,
-            type===
-                "heavySword"
-                ?10
-                :8,
-            damage,
-            ball,
-            {
-                type:type,
-
-                radius:
-                    type===
-                    "heavySword"
-                    ?9
-                    :7,
-
-                color:
-                    type===
-                    "dagger"
-                    ?"#ddd"
-                    :"#fff",
-
-                effect:
-                    type===
-                    "dagger"
-                    ?"bleed"
-                    :null
-            }
-        )
-    );
-
-}
-
-
-/* =========================================================
-   ACTUALIZAR PROYECTILES
-========================================================= */
-
-function updateProjectiles(
-    dt
-){
-
-    for(
-        const projectile
-        of projectiles
-    ){
-
-        projectile.update(dt);
-
-
-        if(
-            !projectile.active
-        )
-            continue;
-
-
-        for(
-            const ball
-            of balls
-        ){
-
-            if(
-                ball.dead ||
-                ball===
-                projectile.owner
-            )
-                continue;
-
-
-            const d=
-                Math.hypot(
-                    ball.x-
-                    projectile.x,
-                    ball.y-
-                    projectile.y
-                );
-
-
-            if(
-                d<
-                ball.radius+
-                projectile.radius
-            ){
-
-                hitBall(
-                    projectile,
-                    ball
-                );
-
-
-                if(
-                    !projectile.active
-                )
-                    break;
-
-            }
-
-        }
-
-    }
-
-
-    projectiles=
-        projectiles.filter(
-            p=>p.active
-        );
-
-}
-
-
-/* =========================================================
-   IMPACTO
-========================================================= */
-
-function hitBall(
-    projectile,
-    target
-){
-
-    if(
-        projectile.hitIds
-            .has(target.id)
-    )
-        return;
-
-
-    projectile.hitIds
-        .add(target.id);
-
-
-    /* ESCUDO */
-
-    if(target.shield){
-
-        target.shield=false;
-
-        projectile.active=false;
-
-        return;
-
-    }
-
-
-    target.health-=
-        projectile.damage;
-
-
-    const now=
-        performance.now();
-
-
-    if(
-        projectile.effect===
-        "burn"
-    ){
-
-        target.burnUntil=
-            now+3000;
-
-    }
-
-
-    if(
-        projectile.effect===
-        "poison"
-    ){
-
-        target.poisonUntil=
-            now+4000;
-
-    }
-
-
-    if(
-        projectile.effect===
-        "freeze"
-    ){
-
-        target.freezeUntil=
-            now+2500;
-
-    }
-
-
-    if(
-        projectile.effect===
-        "bleed"
-    ){
-
-        target.bleedUntil=
-            now+3500;
-
-    }
-
-
-    if(
-        projectile.explosion
-    ){
-
-        createExplosion(
-            projectile.x,
-            projectile.y,
-            projectile.owner
-        );
-
-    }
-
-
-    projectile.active=false;
-
-
-    if(
-        target.health<=0
-    ){
-
-        target.health=0;
-
-        target.dead=true;
-
-    }
-
-}
-
-
-/* =========================================================
-   EXPLOSIÓN
-========================================================= */
-
-function createExplosion(
-    x,
-    y,
-    owner
-){
-
-    const radius=58;
-
-
-    for(
-        const ball
-        of balls
-    ){
-
-        if(
-            ball.dead ||
-            ball===
-            owner
-        )
-            continue;
-
-
-        const distance=
-            Math.hypot(
-                ball.x-x,
-                ball.y-y
-            );
-
-
-        if(
-            distance<
-            radius
-        ){
-
-            if(
-                ball.shield
-            ){
-
-                ball.shield=false;
-
-            }else{
-
-                ball.health-=18;
-
-            }
-
-        }
-
-    }
-
-
-    ctx.save();
-
-
-    ctx.beginPath();
-
-    ctx.arc(
-        x,
-        y,
-        radius,
-        0,
-        Math.PI*2
-    );
-
-
-    ctx.fillStyle=
-        "rgba(255,120,0,.35)";
-
-
-    ctx.fill();
-
-
-    ctx.strokeStyle=
-        "#ff9f1a";
-
-
-    ctx.lineWidth=3;
-
-
-    ctx.stroke();
-
-
-    ctx.restore();
-
-}
-
-
-/* =========================================================
-   OBJETOS
-========================================================= */
-
-function updateObjects(){
-
-    for(
-        let i=
-            objects.length-1;
-        i>=0;
-        i--
-    ){
-
-        const object=
-            objects[i];
-
-
-        for(
-            const ball
-            of balls
-        ){
-
-            if(ball.dead)
-                continue;
-
-
-            const distance=
-                Math.hypot(
-                    ball.x-
-                    object.x,
-                    ball.y-
-                    object.y
-                );
-
-
-            if(
-                distance<
-                ball.radius+
-                object.radius
-            ){
-
-                pickupObject(
-                    ball,
-                    object,
-                    i
-                );
-
-                break;
-
-            }
-
-        }
-
-    }
-
-}
-
-
-/* =========================================================
-   COLISIONES ENTRE BOLAS
-========================================================= */
-
-function updateBallCollisions(){
-
-    for(
-        let i=0;
-        i<balls.length;
-        i++
-    ){
-
-        for(
-            let j=i+1;
-            j<balls.length;
-            j++
-        ){
-
-            const a=balls[i];
-            const b=balls[j];
-
-
-            if(
-                a.dead ||
-                b.dead
-            )
-                continue;
-
-
-            const dx=
-                b.x-a.x;
-
-            const dy=
-                b.y-a.y;
-
-
-            const distance=
-                Math.hypot(
-                    dx,
-                    dy
-                );
-
-
-            const minDistance=
-                a.radius+
-                b.radius;
-
-
-            if(
-                distance<
-                minDistance
-            ){
-
-                if(a.shield){
-
-                    a.shield=false;
-
-                }else{
-
-                    a.health-=1.5;
-
-                }
-
-
-                if(b.shield){
-
-                    b.shield=false;
-
-                }else{
-
-                    b.health-=1.5;
-
-                }
-
-
-                const nx=
-                    dx/
-                    (distance||1);
-
-                const ny=
-                    dy/
-                    (distance||1);
-
-
-                a.vx-=
-                    nx*1.5;
-
-                a.vy-=
-                    ny*1.5;
-
-
-                b.vx+=
-                    nx*1.5;
-
-                b.vy+=
-                    ny*1.5;
-
-            }
-
-        }
-
-    }
-
-}
-
-
-/* =========================================================
-   GANADOR
-========================================================= */
-
-function checkWinner(){
-
-    const alive=
-        balls.filter(
-            b=>!b.dead
-        );
-
-
-    if(
-        alive.length===
-        1 &&
-        balls.length>1
-    ){
-
-        gameState=
-            "FINISHED";
-
-
-        document.getElementById(
-            "statusText"
-        ).textContent=
-            `🏆 ¡${alive[0].name} GANÓ!`;
-
-
-        const button=
-            document.getElementById(
-                "startButton"
-            );
-
-
-        button.disabled=false;
-
-        button.textContent=
-            "🔄 NUEVA BATALLA";
-
-
-        return true;
-
-    }
-
-
-    return false;
-
-}
-
-
-/* =========================================================
-   INFORMACIÓN OBJETOS
-========================================================= */
-
-function updateObjectInfo(){
-
-    document.getElementById(
-        "objectInfo"
-    ).textContent=
-        `🎁 Objetos: ${objects.length}/5`;
-
-}
-
-
-/* =========================================================
-   LOOP PRINCIPAL
-========================================================= */
-
-let lastTime=
-    performance.now();
-
-
-function gameLoop(now){
-
-    const dt=
-        Math.min(
-            now-lastTime,
-            40
-        );
-
-
-    lastTime=now;
-
-
-    ctx.clearRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-
-    /* ARENA */
-
-    ctx.beginPath();
-
-    ctx.arc(
-        centerX,
-        centerY,
-        arenaRadius,
-        0,
-        Math.PI*2
-    );
-
-
-    ctx.fillStyle="#12121b";
-
-    ctx.fill();
-
-
-    ctx.strokeStyle="#fff";
-
-    ctx.lineWidth=
-        Math.max(
-            2,
-            canvas.width*.006
-        );
-
-    ctx.stroke();
-
-
-    if(
-        gameState===
-        "PLAYING"
-    ){
-
-        for(
-            const ball
-            of balls
-        ){
-
-            ball.update(dt);
-
-        }
-
-
-        updateBallCollisions();
-
-        updateObjects();
-
-        updateProjectiles(dt);
-
-        checkWinner();
-
-    }
-
-
-    /* OBJETOS */
-
-    for(
-        const object
-        of objects
-    ){
-
-        object.draw();
-
-    }
-
-
-    /* PROYECTILES */
-
-    for(
-        const projectile
-        of projectiles
-    ){
-
-        projectile.draw();
-
-    }
-
-
-    /* BOLAS */
-
-    for(
-        const ball
-        of balls
-    ){
-
-        ball.draw();
-
-    }
-
-
-    if(
-        gameState===
-        "PLAYING"
-    ){
-
-        const armed=
-            balls.filter(
-                b=>b.weapon
-            ).length;
-
-
-        document.getElementById(
-            "weaponStatus"
-        ).textContent=
-            `${armed} jugador(es) con arma`;
-
-    }
-
-
-    requestAnimationFrame(
-        gameLoop
-    );
-
-}
-
-
-requestAnimationFrame(
-    gameLoop
+window.addEventListener(
+  "resize",
+  resizeCanvas
 );
 
 
-/* =========================================================
-   VOLVER AL LOGIN
-========================================================= */
+/* =====================================================
+   POSICIONAR JUGADORES
+===================================================== */
 
-function backToLogin(){
+function preparePlayers(){
+
+  players.forEach(
+    (p,index)=>{
+
+      const angle =
+        random(
+          0,
+          Math.PI*2
+        );
+
+      const dist =
+        random(
+          arenaRadius*.45,
+          arenaRadius*.72
+        );
+
+      p.x =
+        centerX +
+        Math.cos(angle)*dist;
+
+      p.y =
+        centerY +
+        Math.sin(angle)*dist;
+
+      const direction =
+        random(
+          0,
+          Math.PI*2
+        );
+
+      p.vx =
+        Math.cos(direction) *
+        p.speed;
+
+      p.vy =
+        Math.sin(direction) *
+        p.speed;
+
+      p.health=100;
+
+      p.alive=true;
+
+      p.weapon=null;
+
+      p.weaponTimer=0;
+
+      p.weaponCooldown=0;
+
+      p.aiming=false;
+
+      p.aimTimer=0;
+
+      p.target=null;
+
+      p.shield=0;
+
+      p.burn=0;
+
+      p.poison=0;
+
+      p.freeze=0;
+
+      p.bleed=0;
+
+    }
+  );
+
+}
+
+
+/* =====================================================
+   INICIAR BATALLA
+===================================================== */
+
+function startBattle(){
+
+  if(players.length < 2){
+
+    alert(
+      "Necesitas al menos 2 jugadores."
+    );
+
+    return;
+  }
+
+  battleRunning=true;
+
+  battleFinished=false;
+
+  gameTime=0;
+
+  weaponObjects=[];
+
+  projectiles=[];
+
+  effects=[];
+
+  preparePlayers();
+
+  spawnInitialWeapons();
+
+  document
+    .getElementById("status")
+    .textContent=
+    "⚔️ ¡BATALLA EN CURSO!";
+
+  document
+    .getElementById("startBtn")
+    .disabled=true;
+
+}
+
+
+/* =====================================================
+   REINICIAR
+===================================================== */
+
+function resetBattle(){
+
+  battleRunning=false;
+
+  battleFinished=false;
+
+  weaponObjects=[];
+
+  projectiles=[];
+
+  effects=[];
+
+  gameTime=0;
+
+  players.forEach(
+    p=>{
+      p.weapon=null;
+      p.alive=true;
+      p.health=100;
+    }
+  );
+
+  document
+    .getElementById("startBtn")
+    .disabled=false;
+
+  document
+    .getElementById("status")
+    .textContent=
+    "Agrega jugadores o inicia una nueva batalla.";
+
+  document
+    .getElementById("timer")
+    .textContent=
+    "Batalla detenida";
+
+}
+
+
+/* =====================================================
+   OBJETOS
+===================================================== */
+
+function spawnInitialWeapons(){
+
+  while(
+    weaponObjects.length < 5
+  ){
+
+    spawnWeapon();
+
+  }
+
+  nextObjectSpawn =
+    gameTime + 4;
+
+}
+
+
+function spawnWeapon(){
+
+  if(
+    weaponObjects.length >= 5
+  ){
+
+    return;
+  }
+
+  const type =
+    WEAPONS[
+      randomInt(
+        0,
+        WEAPONS.length-1
+      )
+    ];
+
+  let x,y;
+
+  do{
+
+    x =
+      centerX +
+      random(
+        -arenaRadius*.75,
+        arenaRadius*.75
+      );
+
+    y =
+      centerY +
+      random(
+        -arenaRadius*.75,
+        arenaRadius*.75
+      );
+
+  }while(
+
+    Math.hypot(
+      x-centerX,
+      y-centerY
+    ) >
+    arenaRadius-25
+
+  );
+
+  weaponObjects.push({
+
+    id:nextWeaponId++,
+
+    type:type.id,
+
+    name:type.name,
+
+    emoji:type.emoji,
+
+    x:x,
+
+    y:y,
+
+    radius:17,
+
+    angle:random(
+      0,
+      Math.PI*2
+    ),
+
+    vx:random(-.6,.6),
+
+    vy:random(-.6,.6),
+
+    life:6
+
+  });
+
+}
+
+
+/* =====================================================
+   ACTUALIZAR OBJETOS
+===================================================== */
+
+function updateWeapons(dt){
+
+  for(
+    let i=weaponObjects.length-1;
+    i>=0;
+    i--
+  ){
+
+    const w =
+      weaponObjects[i];
+
+    w.life-=dt;
+
+    w.x+=w.vx;
+
+    w.y+=w.vy;
+
+    w.angle+=dt*2;
+
+    const dx =
+      w.x-centerX;
+
+    const dy =
+      w.y-centerY;
+
+    const d =
+      Math.sqrt(
+        dx*dx+dy*dy
+      );
 
     if(
-        gameState===
-        "PLAYING"
+      d+w.radius >=
+      arenaRadius
     ){
 
-        const leave=
-            confirm(
-                "La batalla está en curso. ¿Quieres salir?"
-            );
+      const nx=dx/d;
+      const ny=dy/d;
 
+      const dot=
+        w.vx*nx+
+        w.vy*ny;
 
-        if(!leave)
-            return;
+      w.vx -=
+        2*dot*nx;
 
-    }
-
-
-    if(respawnTimer){
-
-        clearTimeout(
-            respawnTimer
-        );
-
-        respawnTimer=null;
+      w.vy -=
+        2*dot*ny;
 
     }
 
+    if(w.life<=0){
 
-    mode=null;
+      weaponObjects.splice(
+        i,
+        1
+      );
 
-    players=[];
+    }
 
-    balls=[];
+  }
 
-    objects=[];
+  if(
+    battleRunning &&
+    gameTime>=nextObjectSpawn
+  ){
 
-    projectiles=[];
+    if(
+      weaponObjects.length < 5
+    ){
 
-    gameState=
-        "LOBBY";
+      spawnWeapon();
 
+    }
 
-    document.getElementById(
-        "appContainer"
-    ).style.display="none";
+    nextObjectSpawn =
+      gameTime+4;
 
-
-    document.getElementById(
-        "loginScreen"
-    ).style.display="flex";
+  }
 
 }
 
 
-/* =========================================================
-   ESCAPE HTML
-========================================================= */
+/* =====================================================
+   RECOGER ARMAS
+===================================================== */
 
-function escapeHTML(text){
+function checkWeaponPickup(){
 
-    const div=
-        document.createElement(
-            "div"
-        );
+  players.forEach(
+    p=>{
 
-    div.textContent=text;
+      if(!p.alive) return;
 
-    return div.innerHTML;
+      for(
+        let i=weaponObjects.length-1;
+        i>=0;
+        i--
+      ){
+
+        const w =
+          weaponObjects[i];
+
+        if(
+          Math.hypot(
+            p.x-w.x,
+            p.y-w.y
+          )
+          <
+          p.radius+w.radius
+        ){
+
+          p.weapon=w.type;
+
+          p.weaponTimer=8;
+
+          p.weaponCooldown=0;
+
+          p.aiming=false;
+
+          p.aimTimer=0;
+
+          p.target=null;
+
+          weaponObjects.splice(
+            i,
+            1
+          );
+
+          break;
+
+        }
+
+      }
+
+    }
+  );
 
 }
+
+
+/* =====================================================
+   MOVIMIENTO DE LAS BOLAS
+===================================================== */
+
+function updatePlayers(dt){
+
+  players.forEach(
+    p=>{
+
+      if(!p.alive) return;
+
+      /* -------------------------
+         EFECTOS
+      ------------------------- */
+
+      if(p.freeze>0){
+
+        p.freeze-=dt;
+
+      }
+
+      const speedMultiplier =
+        p.freeze>0
+        ? .35
+        : 1;
+
+      /* -------------------------
+         CAMBIO ALEATORIO
+      ------------------------- */
+
+      const randomTurn =
+        random(
+          -1.2,
+          1.2
+        ) * dt;
+
+      const angle =
+        Math.atan2(
+          p.vy,
+          p.vx
+        )
+        +
+        randomTurn;
+
+      const currentSpeed =
+        Math.hypot(
+          p.vx,
+          p.vy
+        );
+
+      p.vx =
+        Math.cos(angle) *
+        currentSpeed;
+
+      p.vy =
+        Math.sin(angle) *
+        currentSpeed;
+
+      /* -------------------------
+         MOVIMIENTO
+      ------------------------- */
+
+      p.x +=
+        p.vx *
+        speedMultiplier;
+
+      p.y +=
+        p.vy *
+        speedMultiplier;
+
+      /* -------------------------
+         BORDE
+      ------------------------- */
+
+      const dx =
+        p.x-centerX;
+
+      const dy =
+        p.y-centerY;
+
+      const d =
+        Math.sqrt(
+          dx*dx+dy*dy
+        );
+
+      if(
+        d+p.radius >=
+        arenaRadius
+      ){
+
+        const nx=dx/d;
+        const ny=dy/d;
+
+        const dot =
+          p.vx*nx+
+          p.vy*ny;
+
+        p.vx -=
+          2*dot*nx;
+
+        p.vy -=
+          2*dot*ny;
+
+        const randomAngle =
+          random(
+            -.4,
+            .4
+          );
+
+        const a =
+          Math.atan2(
+            p.vy,
+            p.vx
+          )+
+          randomAngle;
+
+        const s =
+          Math.hypot(
+            p.vx,
+            p.vy
+          );
+
+        p.vx=
+          Math.cos(a)*s;
+
+        p.vy=
+          Math.sin(a)*s;
+
+        p.x =
+          centerX+
+          nx*
+          (
+            arenaRadius-
+            p.radius-
+            1
+          );
+
+        p.y =
+          centerY+
+          ny*
+          (
+            arenaRadius-
+            p.radius-
+            1
+          );
+
+      }
+
+    }
+  );
+
+}
+
+
+/* =====================================================
+   COLISIONES FÍSICAS ENTRE BOLAS (¡MEJORA AÑADIDA!)
+===================================================== */
+
+function playerCollisions(){
+
+  for (let i = 0; i < players.length; i++) {
+
+    for (let j = i + 1; j < players.length; j++) {
+
+      let p1 = players[i];
+
+      let p2 = players[j];
+
+      if (!p1.alive || !p2.alive) continue;
+
+      let dx = p2.x - p1.x;
+
+      let dy = p2.y - p1.y;
+
+      let dist = Math.hypot(dx, dy);
+
+      let minDist = p1.radius + p2.radius;
+
+      if (dist < minDist && dist > 0) {
+
+        // Separar para evitar solapamientos
+        let overlap = minDist - dist;
+
+        let nx = dx / dist;
+
+        let ny = dy / dist;
+
+        p1.x -= nx * (overlap / 2);
+
+        p1.y -= ny * (overlap / 2);
+
+        p2.x += nx * (overlap / 2);
+
+        p2.y += ny * (overlap / 2);
+
+        // Rebote elástico por intercambio de vectores
+        let tempVx = p1.vx;
+
+        let tempVy = p1.vy;
+
+        p1.vx = p2.vx;
+
+        p1.vy = p2.vy;
+
+        p2.vx = tempVx;
+
+        p2.vy = tempVy;
+
+      }
+
+    }
+
+  }
+
+}
+
+
+/* =====================================================
+   ARMAS Y COMBATE
+===================================================== */
+
+function updateWeaponsForPlayers(dt){
+
+  players.forEach(
+    p=>{
+
+      if(
+        !p.alive ||
+        !p.weapon
+      ){
+
+        return;
+      }
+
+      p.weaponTimer-=dt;
+
+      if(
+        p.weaponTimer<=0
+      ){
+
+        p.weapon=null;
+
+        p.aiming=false;
+
+        p.target=null;
+
+        return;
+
+      }
+
+      if(
+        p.weaponCooldown>0
+      ){
+
+        p.weaponCooldown-=dt;
+
+      }
+
+      const target =
+        findNearestEnemy(p);
+
+      if(!target) return;
+
+      if(
+        !p.aiming
+      ){
+
+        p.aiming=true;
+
+        // TIEMPO DE APUNTADO REDUCIDO A 0.8 SEGUNDOS (¡MÁS RÁPIDO!)
+        p.aimTimer=0.8;
+
+        p.target=target;
+
+        return;
+
+      }
+
+      p.target=target;
+
+      p.aimTimer-=dt;
+
+      if(
+        p.aimTimer>0
+      ){
+
+        return;
+
+      }
+
+      useWeapon(
+        p,
+        target
+      );
+
+      p.aiming=false;
+
+      p.aimTimer=0.8;
+
+    }
+  );
+
+}
+
+
+/* =====================================================
+   BUSCAR ENEMIGO
+===================================================== */
+
+function findNearestEnemy(player){
+
+  let nearest=null;
+
+  let best=Infinity;
+
+  players.forEach(
+    p=>{
+
+      if(
+        p===player ||
+        !p.alive
+      ){
+
+        return;
+
+      }
+
+      const d =
+        Math.hypot(
+          player.x-p.x,
+          player.y-p.y
+        );
+
+      if(d<best){
+
+        best=d;
+
+        nearest=p;
+
+      }
+
+    }
+  );
+
+  return nearest;
+
+}
+
+
+/* =====================================================
+   USAR ARMA
+===================================================== */
+
+function useWeapon(
+  player,
+  target
+){
+
+  switch(
+    player.weapon
+  ){
+
+    case "pistol":
+      pistol(player, target);
+      break;
+
+    case "shotgun":
+      shotgun(player, target);
+      break;
+
+    case "rifle":
+      rifle(player, target);
+      break;
+
+    case "bow":
+      bow(player, target);
+      break;
+
+    case "knife":
+      knife(player, target);
+      break;
+
+    case "dagger":
+      dagger(player, target);
+      break;
+
+    case "swords":
+      swords(player, target);
+      break;
+
+  }
+
+}
+
+
+/* =====================================================
+   FUNCIONES DE ARMAS
+===================================================== */
+
+function pistol(player, target){
+
+  createBullet(player, target, 18, 7, "#fff", "normal");
+
+  setTimeout(()=>{
+    if(battleRunning && player.alive){
+      createBullet(player, target, 18, 7, "#fff", "normal");
+    }
+  }, 250);
+
+}
+
+
+function shotgun(player, target){
+
+  for(let i=0; i<5; i++){
+    createBullet(player, target, 12, 8, "#fff", "normal", random(-.18, .18));
+  }
+
+}
+
+
+function rifle(player, target){
+
+  for(let i=0; i<6; i++){
+    setTimeout(()=>{
+      if(battleRunning && player.alive){
+        createBullet(player, target, 20, 6, "#fff", "normal");
+      }
+    }, i*100);
+  }
+
+}
+
+
+function bow(player, target){
+
+  const effectsList=["burn", "poison", "freeze", "explosion"];
+
+  effectsList.forEach((effect, index)=>{
+    setTimeout(()=>{
+      if(battleRunning && player.alive){
+        createArrow(player, target, effect);
+      }
+    }, index*1500);
+  });
+
+}
+
+
+function knife(player, target){
+
+  for(let i=0; i<3; i++){
+    setTimeout(()=>{
+      if(battleRunning && player.alive){
+        createKnife(player, target, false);
+      }
+    }, i*400);
+  }
+
+}
+
+
+function dagger(player, target){
+
+  for(let i=0; i<3; i++){
+    setTimeout(()=>{
+      if(battleRunning && player.alive){
+        createKnife(player, target, true);
+      }
+    }, i*400);
+  }
+
+}
+
+
+function swords(player, target){
+
+  player.shield=1;
+
+  for(let i=0; i<2; i++){
+    setTimeout(()=>{
+      if(battleRunning && player.alive){
+        createKnife(player, target, false, 35);
+      }
+    }, i*500);
+  }
+
+}
+
+
+/* =====================================================
+   PROYECTILES
+===================================================== */
+
+function createBullet(shooter, target, damage, speed, color, effect, spread=0){
+
+  const angle =
+    Math.atan2(
+      target.y-shooter.y,
+      target.x-shooter.x
+    )+
+    spread;
+
+  projectiles.push({
+    type:"bullet",
+    x:shooter.x,
+    y:shooter.y,
+    vx:Math.cos(angle)*speed,
+    vy:Math.sin(angle)*speed,
+    radius:4,
+    damage:damage,
+    color:color,
+    shooter:shooter,
+    target:target,
+    effect:effect,
+    life:3
+  });
+
+}
+
+
+function createArrow(shooter, target, effect){
+
+  const angle =
+    Math.atan2(
+      target.y-shooter.y,
+      target.x-shooter.x
+    );
+
+  projectiles.push({
+    type:"arrow",
+    x:shooter.x,
+    y:shooter.y,
+    vx:Math.cos(angle)*7,
+    vy:Math.sin(angle)*7,
+    radius:5,
+    damage:20,
+    color: effect==="burn" ? "#ff6b00" : effect==="poison" ? "#9cdb00" : effect==="freeze" ? "#74b9ff" : "#ffffff",
+    shooter:shooter,
+    target:target,
+    effect:effect,
+    life:4
+  });
+
+}
+
+
+function createKnife(shooter, target, bleeding, customDamage=25){
+
+  const angle =
+    Math.atan2(
+      target.y-shooter.y,
+      target.x-shooter.x
+    );
+
+  projectiles.push({
+    type: bleeding ? "dagger" : "knife",
+    x:shooter.x,
+    y:shooter.y,
+    vx:Math.cos(angle)*9,
+    vy:Math.sin(angle)*9,
+    radius:8,
+    damage:customDamage,
+    color: bleeding ? "#c44569" : "#ddd",
+    shooter:shooter,
+    target:target,
+    effect: bleeding ? "bleed" : "normal",
+    life:2
+  });
+
+}
+
+
+/* =====================================================
+   ACTUALIZAR PROYECTILES Y DAÑO
+===================================================== */
+
+function updateProjectiles(dt){
+
+  for(
+    let i=projectiles.length-1;
+    i>=0;
+    i--
+  ){
+
+    const p = projectiles[i];
+
+    p.x+=p.vx;
+
+    p.y+=p.vy;
+
+    p.life-=dt;
+
+    if(p.life<=0){
+
+      projectiles.splice(i, 1);
+
+      continue;
+
+    }
+
+    let hit=false;
+
+    for(const target of players){
+
+      if(!target.alive || target===p.shooter) continue;
+
+      const d = Math.hypot(p.x-target.x, p.y-target.y);
+
+      if(d < p.radius + target.radius){
+
+        damagePlayer(target, p.damage, p.effect);
+
+        hit=true;
+
+        break;
+
+      }
+
+    }
+
+    if(hit){
+
+      projectiles.splice(i, 1);
+
+    }
+
+  }
+
+}
+
+
+function damagePlayer(target, damage, effect){
+
+  if(target.shield>0){
+
+    target.shield=0;
+
+    createEffect(target.x, target.y, "shield");
+
+    return;
+
+  }
+
+  target.health -= damage;
+
+  if(effect==="burn") target.burn=4;
+
+  if(effect==="poison") target.poison=5;
+
+  if(effect==="freeze") target.freeze=3;
+
+  if(effect==="bleed") target.bleed=5;
+
+  if(effect==="explosion") explosion(target);
+
+  if(target.health<=0){
+
+    target.health=0;
+
+    target.alive=false;
+
+    createEffect(target.x, target.y, "death");
+
+    checkWinner();
+
+  }
+
+}
+
+
+function explosion(center){
+
+  createEffect(center.x, center.y, "explosion");
+
+  players.forEach(p=>{
+
+    if(!p.alive || p===center) return;
+
+    const d = Math.hypot(p.x-center.x, p.y-center.y);
+
+    if(d<70){
+
+      damagePlayer(p, 20, "normal");
+
+    }
+
+  });
+
+}
+
+
+/* =====================================================
+   EFECTOS
+===================================================== */
+
+function createEffect(x, y, type){
+
+  effects.push({
+    x:x,
+    y:y,
+    type:type,
+    life:1,
+    maxLife:1,
+    radius: type==="explosion" ? 10 : 20
+  });
+
+}
+
+
+function updateEffects(dt){
+
+  for(let i=effects.length-1; i>=0; i--){
+
+    const e = effects[i];
+
+    e.life-=dt;
+
+    if(e.type==="explosion"){
+
+      e.radius+=160*dt;
+
+    }
+
+    if(e.life<=0){
+
+      effects.splice(i, 1);
+
+    }
+
+  }
+
+}
+
+
+let effectAccumulator=0;
+
+function updateStatusEffects(dt){
+
+  effectAccumulator+=dt;
+
+  if(effectAccumulator<1) return;
+
+  effectAccumulator=0;
+
+  players.forEach(p=>{
+
+    if(!p.alive) return;
+
+    if(p.burn>0){
+
+      p.burn-=1;
+
+      damagePlayer(p, 5, "normal");
+
+    }
+
+    if(p.poison>0){
+
+      p.poison-=1;
+
+      damagePlayer(p, 3, "normal");
+
+    }
+
+    if(p.bleed>0){
+
+      p.bleed-=1;
+
+      damagePlayer(p, 4, "normal");
+
+    }
+
+  });
+
+}
+
+
+function checkWinner(){
+
+  const alive = players.filter(p=>p.alive);
+
+  if(alive.length===1){
+
+    battleRunning=false;
+
+    battleFinished=true;
+
+    document
+      .getElementById("status")
+      .textContent=
+      `🏆 ¡${alive[0].name} GANÓ!`;
+
+    document
+      .getElementById("startBtn")
+      .disabled=false;
+
+  }
+
+}
+
+
+/* =====================================================
+   RENDERIZADO Y ESTELAS VISUALES (¡MEJORA AÑADIDA!)
+===================================================== */
+
+function drawArena(){
+
+  // Fondo semitransparente para generar efecto de estela
+  ctx.fillStyle="rgba(17, 17, 27, 0.35)";
+
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.beginPath();
+
+  ctx.arc(
+    centerX,
+    centerY,
+    arenaRadius,
+    0,
+    Math.PI*2
+  );
+
+  ctx.strokeStyle="#ffffff";
+
+  ctx.lineWidth=4;
+
+  ctx.stroke();
+
+}
+
+
+function drawWeapons(){
+
+  weaponObjects.forEach(w=>{
+
+    ctx.save();
+
+    ctx.translate(w.x, w.y);
+
+    ctx.rotate(w.angle);
+
+    ctx.beginPath();
+
+    ctx.arc(0, 0, w.radius+4, 0, Math.PI*2);
+
+    ctx.fillStyle="rgba(255,189,46,.15)";
+
+    ctx.fill();
+
+    ctx.strokeStyle="#ffbd2e";
+
+    ctx.lineWidth=2;
+
+    ctx.stroke();
+
+    ctx.font="20px sans-serif";
+
+    ctx.textAlign="center";
+
+    ctx.textBaseline="middle";
+
+    ctx.fillText(w.emoji, 0, 0);
+
+    ctx.restore();
+
+  });
+
+}
+
+
+function drawProjectiles(){
+
+  projectiles.forEach(p=>{
+
+    ctx.beginPath();
+
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+
+    ctx.fillStyle=p.color;
+
+    ctx.fill();
+
+    if(p.type==="arrow"){
+
+      const angle = Math.atan2(p.vy, p.vx);
+
+      ctx.save();
+
+      ctx.translate(p.x, p.y);
+
+      ctx.rotate(angle);
+
+      ctx.strokeStyle=p.color;
+
+      ctx.lineWidth=3;
+
+      ctx.beginPath();
+
+      ctx.moveTo(-12, 0);
+
+      ctx.lineTo(12, 0);
+
+      ctx.stroke();
+
+      ctx.restore();
+
+    }
+
+  });
+
+}
+
+
+function drawEffects(){
+
+  effects.forEach(e=>{
+
+    const alpha = clamp(e.life / e.maxLife, 0, 1);
+
+    ctx.globalAlpha=alpha;
+
+    if(e.type==="explosion"){
+
+      ctx.beginPath();
+
+      ctx.arc(e.x, e.y, e.radius, 0, Math.PI*2);
+
+      ctx.strokeStyle="#ff6b00";
+
+      ctx.lineWidth=5;
+
+      ctx.stroke();
+
+    }
+
+    else if(e.type==="shield"){
+
+      ctx.beginPath();
+
+      ctx.arc(e.x, e.y, e.radius, 0, Math.PI*2);
+
+      ctx.strokeStyle="#74b9ff";
+
+      ctx.lineWidth=4;
+
+      ctx.stroke();
+
+    }
+
+    else if(e.type==="death"){
+
+      ctx.font="30px sans-serif";
+
+      ctx.textAlign="center";
+
+      ctx.fillText("💥", e.x, e.y);
+
+    }
+
+    ctx.globalAlpha=1;
+
+  });
+
+}
+
+
+function drawPlayers(){
+
+  players.forEach(p=>{
+
+    if(!p.alive){
+
+      ctx.globalAlpha=.25;
+
+    }
+
+    ctx.beginPath();
+
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+
+    ctx.fillStyle=p.color;
+
+    ctx.fill();
+
+    ctx.strokeStyle="#fff";
+
+    ctx.lineWidth=2;
+
+    ctx.stroke();
+
+    if(p.shield>0){
+
+      ctx.beginPath();
+
+      ctx.arc(p.x, p.y, p.radius+6, 0, Math.PI*2);
+
+      ctx.strokeStyle="#74b9ff";
+
+      ctx.lineWidth=3;
+
+      ctx.stroke();
+
+    }
+
+    ctx.font="bold 11px Arial";
+
+    ctx.textAlign="center";
+
+    ctx.fillStyle="#fff";
+
+    ctx.fillText(p.name, p.x, p.y-p.radius-12);
+
+    const barWidth=34;
+
+    const barHeight=5;
+
+    const healthPercent = p.health / p.maxHealth;
+
+    ctx.fillStyle="#551b22";
+
+    ctx.fillRect(p.x-barWidth/2, p.y-p.radius-8, barWidth, barHeight);
+
+    ctx.fillStyle="#2ed573";
+
+    ctx.fillRect(p.x-barWidth/2, p.y-p.radius-8, barWidth*clamp(healthPercent, 0, 1), barHeight);
+
+    if(p.burn>0) ctx.fillText("🔥", p.x+18, p.y-15);
+
+    if(p.poison>0) ctx.fillText("☠️", p.x+18, p.y);
+
+    if(p.freeze>0) ctx.fillText("❄️", p.x+18, p.y+15);
+
+    if(p.bleed>0) ctx.fillText("🩸", p.x-18, p.y);
+
+    if(p.aiming && p.target && p.target.alive){
+
+      ctx.save();
+
+      ctx.globalAlpha=.25;
+
+      ctx.strokeStyle="#ff3030";
+
+      ctx.lineWidth=1;
+
+      ctx.beginPath();
+
+      ctx.moveTo(p.x, p.y);
+
+      ctx.lineTo(p.target.x, p.target.y);
+
+      ctx.stroke();
+
+      ctx.restore();
+
+    }
+
+    ctx.globalAlpha=1;
+
+  });
+
+}
+
+
+/* =====================================================
+   LOOP
+===================================================== */
+
+function loop(timestamp){
+
+  if(!lastTime){
+
+    lastTime=timestamp;
+
+  }
+
+  let dt = (timestamp-lastTime)/1000;
+
+  lastTime=timestamp;
+
+  dt=Math.min(dt, .033);
+
+  if(battleRunning){
+
+    gameTime+=dt;
+
+    updatePlayers(dt);
+
+    // Colisiones físicas activas
+    playerCollisions();
+
+    updateWeapons(dt);
+
+    checkWeaponPickup();
+
+    updateWeaponsForPlayers(dt);
+
+    updateProjectiles(dt);
+
+    updateEffects(dt);
+
+    updateStatusEffects(dt);
+
+    document
+      .getElementById("timer")
+      .textContent=
+      `Tiempo: ${gameTime.toFixed(1)} s`;
+
+  }
+
+  drawArena();
+
+  drawWeapons();
+
+  drawEffects();
+
+  drawProjectiles();
+
+  drawPlayers();
+
+  requestAnimationFrame(loop);
+
+}
+
+
+/* =====================================================
+   INICIALIZACIÓN
+===================================================== */
+
+renderColors();
+
+resizeCanvas();
 
 </script>
 
