@@ -2,655 +2,892 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Battle Royale de Bolas</title>
-
-  <!-- SDKs de Firebase (Compat) -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Battle Royale de Bolas - Selección de Modo</title>
   <style>
     * { box-sizing: border-box; }
     body {
       background-color: #0f0f17;
       color: white;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      margin: 0; padding: 0;
-      display: flex; flex-direction: column;
-      min-height: 100vh; overflow-x: hidden;
+      display: flex;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
     }
 
-    #loginScreen {
-      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-      background-color: #0f0f17; z-index: 999;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 20px;
+    #leftSidebar {
+      width: 220px;
+      background-color: #181824;
+      border-right: 2px solid #2a2a3c;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
     }
 
-    .login-card {
-      background: #181824; border: 2px solid #33334d;
-      padding: 25px; border-radius: 12px; width: 100%;
-      max-width: 380px; text-align: center;
-      box-shadow: 0 0 20px rgba(0,0,0,0.8);
+    #gameContainer {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
     }
-
-    .login-card label { display: block; text-align: left; font-size: 0.85rem; color: #aaa; margin: 8px 0 2px 2px; }
-
-    .mode-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
-
-    .tab-btn {
-      flex: 1; padding: 8px; border: 1px solid #444; background: #12121c; color: #aaa; border-radius: 6px; cursor: pointer; font-weight: bold;
-    }
-
-    .tab-btn.active { background: #1e90ff; color: #fff; border-color: #1e90ff; }
-
-    .auth-toggle {
-      font-size: 0.85rem; color: #ffbd2e; text-decoration: underline; cursor: pointer; margin-top: 10px; display: inline-block;
-    }
-
-    #appContainer {
-      display: none; flex-direction: column; width: 100%;
-      max-width: 1200px; margin: 0 auto; padding: 10px; gap: 15px;
-    }
-
-    @media (min-width: 850px) {
-      #appContainer { flex-direction: row; align-items: flex-start; height: 100vh; padding: 15px; }
-      #leftSidebar { width: 280px; }
-      #rightSidebar { width: 300px; }
-    }
-
-    #leftSidebar, #rightSidebar { width: 100%; display: flex; flex-direction: column; gap: 12px; }
-    #gameContainer { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
 
     canvas {
-      border: 3px solid #333; border-radius: 50%;
-      background-color: #1a1a24; box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
-      max-width: 100%; height: auto; touch-action: none;
+      border: 3px solid #333;
+      border-radius: 50%;
+      background-color: #1a1a24;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
     }
 
-    .panel-box { background: #222233; padding: 12px; border-radius: 10px; border: 1px solid #33334d; }
+    #rightSidebar {
+      width: 320px;
+      background-color: #181824;
+      border-left: 2px solid #2a2a3c;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .panel-box {
+      background: #222233;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #33334d;
+    }
+
     h2, h3 { margin: 0 0 8px 0; color: #e1e1e6; text-align: center; }
-    h2 { font-size: 1.3rem; }
 
-    input[type="text"], input[type="email"], input[type="password"], input[type="number"] {
-      width: 100%; padding: 10px; border-radius: 5px;
-      border: 1px solid #444; background: #12121c; color: white;
-      font-size: 0.95rem; margin-bottom: 6px;
+    .mode-btn {
+      width: 100%;
+      padding: 10px;
+      background: #222233;
+      border: 2px solid #33334d;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
     }
 
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; }
-    .btn-action { background-color: #1e90ff; color: white; margin-top: 5px; }
-    .btn-ready { background-color: #2ed573; color: #000; font-size: 1.1rem; }
+    .mode-btn:hover { background: #2c2c44; border-color: #555; }
+    .mode-btn.selected { border-color: #ffbd2e; background: #32324e; }
+    .mode-btn span { font-size: 0.8rem; color: #ffbd2e; }
+
+    .grid-fighters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .fighter-card {
+      background: #181824;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .fighter-card:hover { transform: scale(1.05); }
+    .fighter-card.selected { border-color: #ffbd2e; background: #2c2c44; }
+
+    .color-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      margin-bottom: 4px;
+    }
+
+    .bet-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #444;
+      background: #12121c;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-ready { background-color: #2ed573; color: #000; }
+    .btn-ready:hover { background-color: #26af5f; }
     .btn-ready:disabled { background-color: #444; color: #888; cursor: not-allowed; }
 
-    .grid-fighters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-    .fighter-card {
-      background: #181824; border: 2px solid transparent;
-      border-radius: 8px; padding: 8px 4px; display: flex;
-      flex-direction: column; align-items: center; cursor: pointer;
+    #statusText {
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-align: center;
+      min-height: 25px;
     }
-    .fighter-card.selected { border-color: #ffbd2e; background: #2c2c44; }
-    .color-circle { width: 24px; height: 24px; border-radius: 50%; margin-bottom: 4px; }
-    #statusText { font-size: 1rem; font-weight: bold; text-align: center; margin-top: 10px; min-height: 25px; color: #ffbd2e; }
-    .bank-info { font-size: 1.3rem; text-align: center; color: #ffbd2e; font-weight: bold; }
-    .pot-info { font-size: 1rem; text-align: center; color: #2ed573; margin-top: 4px; font-weight: bold; }
 
-    .players-sequence-container {
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-      justify-content: flex-start; margin-top: 8px; padding: 4px;
-      background: #181824; border-radius: 8px; min-height: 40px;
+    .bank-info {
+      font-size: 1.3rem;
+      text-align: center;
+      color: #ffbd2e;
+      font-weight: bold;
     }
-    .player-chip {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: #2a2a3d; border: 1px solid #444466;
-      border-radius: 15px; padding: 4px 8px; font-size: 0.82rem; color: #fff;
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: #aaa;
     }
-    .player-chip .order-num { font-size: 0.75rem; color: #ffbd2e; font-weight: bold; }
   </style>
 </head>
 <body>
 
-  <!-- PANTALLA DE LOGIN / REGISTRO / OFFLINE -->
-  <div id="loginScreen">
-    <div class="login-card">
-      <h2>🎯 Arena de Bolas</h2>
-      <div class="mode-tabs">
-        <button id="tabOnline" class="tab-btn active" onclick="switchMode('online')">🌐 ONLINE</button>
-        <button id="tabOffline" class="tab-btn" onclick="switchMode('offline')">🎮 OFFLINE</button>
-      </div>
-
-      <!-- FORMULARIO ONLINE -->
-      <div id="onlineForm">
-        <div id="loginFields">
-          <label for="emailInput">Correo Electrónico:</label>
-          <input type="email" id="emailInput" placeholder="usuario@ejemplo.com">
-          
-          <label for="passwordInput">Contraseña:</label>
-          <input type="password" id="passwordInput" placeholder="••••••••">
-
-          <label for="roomInput">Sala a Unirse:</label>
-          <input type="text" id="roomInput" placeholder="Ej: SALA1" value="SALA1" maxlength="15">
-
-          <button class="btn btn-ready" style="margin-top: 10px;" onclick="handleLogin()">INICIAR SESIÓN Y ENTRAR</button>
-          <span class="auth-toggle" onclick="toggleAuthMode(true)">¿No tienes cuenta? Regístrate aquí</span>
-        </div>
-
-        <div id="registerFields" style="display: none;">
-          <label for="regUsername">Nombre de Jugador:</label>
-          <input type="text" id="regUsername" placeholder="Ej: Menganito" maxlength="15">
-
-          <label for="regEmail">Correo Electrónico:</label>
-          <input type="email" id="regEmail" placeholder="usuario@ejemplo.com">
-          
-          <label for="regPassword">Contraseña (Mínimo 6 caracteres):</label>
-          <input type="password" id="regPassword" placeholder="••••••••">
-
-          <label for="regRoomInput">Sala a Unirse:</label>
-          <input type="text" id="regRoomInput" placeholder="Ej: SALA1" value="SALA1" maxlength="15">
-
-          <button class="btn btn-ready" style="margin-top: 10px;" onclick="handleRegister()">CREAR CUENTA Y ENTRAR</button>
-          <span class="auth-toggle" onclick="toggleAuthMode(false)">¿Ya tienes cuenta? Inicia sesión</span>
-        </div>
-      </div>
-
-      <!-- FORMULARIO OFFLINE -->
-      <div id="offlineForm" style="display: none;">
-        <p style="font-size: 0.85rem; color: #aaa; margin: 15px 0;">Modo libre local. Sin cuentas ni apuestas, solo coloca bolas y juega.</p>
-        <button class="btn btn-ready" onclick="enterOffline()">ENTRAR OFFLINE</button>
-      </div>
-    </div>
+  <!-- PANEL IZQUIERDO: SELECCIÓN DE MODO DE BOLA -->
+  <div id="leftSidebar">
+    <h3>Modo de Juego</h3>
+    <button class="mode-btn selected" id="mode-2" onclick="setMode(2)">1v1 <span>(2 Bolas)</span></button>
+    <button class="mode-btn" id="mode-3" onclick="setMode(3)">1v2 <span>(3 Bolas)</span></button>
+    <button class="mode-btn" id="mode-4" onclick="setMode(4)">1v3 <span>(4 Bolas)</span></button>
+    <button class="mode-btn" id="mode-5" onclick="setMode(5)">1v4 <span>(5 Bolas)</span></button>
+    <button class="mode-btn" id="mode-6" onclick="setMode(6)">1v5 <span>(6 Bolas)</span></button>
+    <button class="mode-btn" id="mode-7" onclick="setMode(7)">1v6 <span>(7 Bolas)</span></button>
+    <button class="mode-btn" id="mode-8" onclick="setMode(8)">1v7 <span>(8 Bolas)</span></button>
   </div>
 
-  <!-- APLICACIÓN PRINCIPAL -->
-  <div id="appContainer">
-    <div id="leftSidebar">
-      <div class="panel-box">
-        <h3>🌐 Modo / Sala</h3>
-        <div id="roomStatus" style="font-size: 1.1rem; color: #2ed573; text-align: center; font-weight: bold;">---</div>
-      </div>
+  <!-- PANEL CENTRAL: ARENA -->
+  <div id="gameContainer">
+    <h2> Arena de Combate Multi-Armas 🎯</h2>
+    <canvas id="gameCanvas" width="480" height="480"></canvas>
+    <div id="statusText"> Elige un modo y realiza tu apuesta...</div>
+  </div>
 
-      <div class="panel-box">
-        <h3 id="sequenceTitle">Bolas / Jugadores</h3>
-        <div id="playersSequence" class="players-sequence-container">
-          <span style="font-size: 0.8rem; color: #666; width: 100%; text-align: center;">Ninguna bola añadida</span>
-        </div>
-      </div>
+  <!-- PANEL DERECHO: APUESTAS Y CONTROLES -->
+  <div id="rightSidebar">
+    <div class="panel-box">
+      <div>Tu Saldo / Fichas:</div>
+      <div class="bank-info">$<span id="userBank">1000</span></div>
     </div>
 
-    <div id="gameContainer">
-      <h2> Arena de Bolas 🎯</h2>
-      <canvas id="gameCanvas" width="400" height="400"></canvas>
-      <div id="statusText">Añade bolas e inicia la pelea...</div>
-      <div class="pot-info" id="potText" style="display: none;">Pozo Acumulado: $0</div>
+    <div class="panel-box">
+      <h3>1. Elegir Bola Ganadora</h3>
+      <div class="grid-fighters" id="fightersGrid"></div>
     </div>
 
-    <div id="rightSidebar">
-      <div class="panel-box" id="bankPanel">
-        <div>Tu Saldo / Fichas:</div>
-        <div class="bank-info">$<span id="userBank">1000</span></div>
-      </div>
-
-      <div class="panel-box">
-        <h3>Seleccionar Color</h3>
-        <div class="grid-fighters" id="fightersGrid"></div>
-      </div>
-
-      <!-- CONTROLES OFFLINE -->
-      <div class="panel-box" id="offlineControls" style="display: none;">
-        <label for="ballNameInput" style="font-size:0.8rem; color:#aaa;">Nombre de Bola:</label>
-        <input type="text" id="ballNameInput" placeholder="Bola 1" value="Bola 1">
-        <button class="btn btn-action" onclick="addOfflineBall()">+ AGREGAR BOLA</button>
-        <button class="btn btn-action" style="background-color: #ff4757; margin-top: 5px;" onclick="clearOfflineBalls()">LIMPIAR ARENA</button>
-      </div>
-
-      <!-- CONTROLES ONLINE -->
-      <div class="panel-box" id="onlineBetPanel">
-        <h3>Tu Apuesta</h3>
+    <div class="panel-box">
+      <h3>2. Ingresa tu Apuesta</h3>
+      <div class="bet-controls">
         <input type="number" id="betAmount" value="100" min="10" step="10">
-        <button class="btn btn-action" style="background-color: #ff9f1a; margin-top: 5px;" onclick="confirmBet()">Actualizar Apuesta</button>
+        <small style="color:#aaa;">Premio: <span id="multiplierText" style="color:#ffbd2e; font-weight:bold;">x2</span> la apuesta</small>
       </div>
+    </div>
 
-      <div class="panel-box">
-        <button id="btnStart" class="btn btn-ready" onclick="startGame()">¡INICIAR PELEA!</button>
+    <div class="panel-box">
+      <h3>Armas & Efectos</h3>
+      <div class="legend">
+        <div>🔪 Cuchillo</div>
+        <div>🔫 Pistola</div>
+        <div>💥 Escopeta</div>
+        <div>⚡ Subfusil</div>
+        <div>🏹 Arco Element.</div>
+        <div>🛡️ Escudo</div>
+        <div>➕ Grande</div>
+        <div>➖ Pequeño</div>
+        <div>⏩ Rápido</div>
+        <div>⏪ Lento</div>
       </div>
+    </div>
+
+    <div class="panel-box">
+      <button id="btnStart" class="btn btn-ready" onclick="confirmReady()">¡LISTO PARA LUCHAR!</button>
     </div>
   </div>
 
   <script>
-    // CONFIGURACIÓN DE FIREBASE REVISADA Y COMPROBADA
-    const firebaseConfig = {
-      apiKey: "AIzaSyAh-HP7ZdOw5_b9e6OJcyiLJlfFoh42TYI",
-      authDomain: "battle-balls-by-francyshub.firebaseapp.com",
-      databaseURL: "https://battle-balls-by-francyshub-default-rtdb.firebaseio.com",
-      projectId: "battle-balls-by-francyshub",
-      storageBucket: "battle-balls-by-francyshub.firebasestorage.app",
-      messagingSenderId: "973852092713",
-      appId: "1:973852092713:web:1705f14eaf976986a3ef38",
-      measurementId: "G-EB3LMW3SLD"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const database = firebase.database();
-    const auth = firebase.auth();
-
-    // VARIABLES DEL JUEGO
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
-    let centerX = canvas.width / 2;
-    let centerY = canvas.height / 2;
-    let containerRadius = 180;
+    
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const containerRadius = 230;
 
-    function resizeCanvas() {
-      const size = Math.min(window.innerWidth - 30, 420);
-      canvas.width = size; canvas.height = size;
-      centerX = canvas.width / 2; centerY = canvas.height / 2;
-      containerRadius = (size / 2) - 15;
-    }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    let isOnlineMode = true;
-    let roomId = "";
-    let playerName = "";
     let userBank = 1000;
-    let selectedFighterId = 0;
+    let selectedFighterId = null;
+    let currentBet = 0;
     let gameState = 'LOBBY';
-    let roomPlayers = [];
-    let offlineBallsList = [];
-    let activeBalls = [];
+
+    let totalBallsCount = 2; // Por defecto inicia en 1v1 (2 bolas)
 
     const COLOR_PALETTE = [
-      { name: 'Roja', hex: '#ff4757', emoji: '🔴' },
-      { name: 'Verde', hex: '#2ed573', emoji: '🟢' },
-      { name: 'Amarilla', hex: '#eccc68', emoji: '🟡' },
-      { name: 'Azul', hex: '#1e90ff', emoji: '🔵' },
-      { name: 'Morada', hex: '#a55eea', emoji: '🟣' },
-      { name: 'Naranja', hex: '#ff7f50', emoji: '🟠' },
-      { name: 'Rosa', hex: '#ff6b81', emoji: '🩷' },
-      { name: 'Cyan', hex: '#00d2d3', emoji: '🩵' }
+      { name: 'Roja', hex: '#ff4757' },
+      { name: 'Verde', hex: '#2ed573' },
+      { name: 'Amarilla', hex: '#eccc68' },
+      { name: 'Azul', hex: '#1e90ff' },
+      { name: 'Morada', hex: '#a55eea' },
+      { name: 'Naranja', hex: '#ff7f50' },
+      { name: 'Rosa', hex: '#ff6b81' },
+      { name: 'Cyan', hex: '#00d2d3' }
     ];
 
+    const ITEM_TYPES = [
+      { emoji: "🔪", type: "knife" },
+      { emoji: "🔫", type: "pistol" },
+      { emoji: "💥", type: "shotgun" },
+      { emoji: "⚡", type: "smg" },
+      { emoji: "🏹", type: "bow" },
+      { emoji: "🛡️", type: "shield" },
+      { emoji: "➕", type: "big" },
+      { emoji: "➖", type: "small" },
+      { emoji: "⏩", type: "fast" },
+      { emoji: "⏪", type: "slow" }
+    ];
+
+    let balls = [];
+    let bullets = [];
+    let arrows = [];
+    let powerUps = [];
+
     class Ball {
-      constructor(id, ownerName, colorInfo, bet, spawnAngle) {
+      constructor(id, colorInfo) {
         this.id = id;
-        this.ownerName = ownerName;
+        this.name = colorInfo.name;
         this.color = colorInfo.hex;
-        this.radius = 14;
-        this.baseSpeed = 3.8;
+        
+        this.baseRadius = 12;
+        this.radius = 12;
+        this.baseSpeed = 4;
+        
+        this.resetPosition();
+
         this.health = 100;
         this.active = true;
-        this.bet = bet || 0;
-        
-        const spawnDist = containerRadius - this.radius - 8;
-        this.x = centerX + Math.cos(spawnAngle) * spawnDist;
-        this.y = centerY + Math.sin(spawnAngle) * spawnDist;
+        this.shieldHP = 0;
 
-        const toCenterAngle = Math.atan2(centerY - this.y, centerX - this.x);
-        this.vx = Math.cos(toCenterAngle) * this.baseSpeed;
-        this.vy = Math.sin(toCenterAngle) * this.baseSpeed;
+        this.currentWeapon = null;
+        this.weaponTimer = 0;
+        this.isAiming = false;
+        this.aimTimer = 0;
+        this.target = null;
+
+        this.knifeAttempts = 0;
+        this.isDashing = false;
+
+        this.sizeTimer = 0;
+        this.speedTimer = 0;
+      }
+
+      resetPosition() {
+        const angle = (this.id / totalBallsCount) * Math.PI * 2;
+        const spawnDist = 140;
+        this.x = centerX + Math.cos(angle) * spawnDist;
+        this.y = centerY + Math.sin(angle) * spawnDist;
+        
+        this.radius = this.baseRadius;
+        
+        const moveAngle = Math.random() * Math.PI * 2;
+        this.vx = Math.cos(moveAngle) * this.baseSpeed;
+        this.vy = Math.sin(moveAngle) * this.baseSpeed;
+        
+        this.shieldHP = 0;
+        this.currentWeapon = null;
+        this.knifeAttempts = 0;
+        this.isDashing = false;
+        this.sizeTimer = 0;
+        this.speedTimer = 0;
       }
 
       draw() {
         if (!this.active) return;
+
+        if (this.shieldHP > 0) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius + 6, 0, Math.PI * 2);
+          ctx.strokeStyle = '#00d2d3';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.closePath();
+
+          ctx.font = "10px Arial";
+          ctx.fillStyle = "#00d2d3";
+          ctx.fillText(`🛡️${this.shieldHP}`, this.x - 10, this.y + this.radius + 15);
+        }
+
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.color; ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.closePath();
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.strokeStyle = (selectedFighterId === this.id) ? '#ffbd2e' : '#fff';
+        ctx.lineWidth = (selectedFighterId === this.id) ? 3 : 1;
+        ctx.stroke();
+        ctx.closePath();
 
-        ctx.font = "bold 11px sans-serif"; ctx.fillStyle = "#ffffff";
-        ctx.textAlign = "center";
-        ctx.fillText(this.ownerName, this.x, this.y - this.radius - 10);
-
-        ctx.fillStyle = "rgba(255,0,0,0.6)";
-        ctx.fillRect(this.x - 14, this.y - this.radius - 6, 28, 4);
+        ctx.fillStyle = "rgba(255,0,0,0.5)";
+        ctx.fillRect(this.x - 12, this.y - this.radius - 8, 24, 3);
         ctx.fillStyle = "#2ed573";
-        ctx.fillRect(this.x - 14, this.y - this.radius - 6, 28 * (this.health / 100), 4);
+        ctx.fillRect(this.x - 12, this.y - this.radius - 8, 24 * (this.health / 100), 3);
+
+        if (this.currentWeapon && (this.isAiming || this.isDashing)) {
+          if (this.target && this.target.active && !this.isDashing) {
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y);
+            ctx.lineTo(this.target.x, this.target.y);
+            ctx.strokeStyle = `rgba(255, 0, 0, ${this.aimTimer / 3})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.closePath();
+          }
+
+          const weaponIcons = { knife: "🔪", pistol: "🔫", shotgun: "💥", smg: "⚡", bow: "🏹" };
+          const icon = weaponIcons[this.currentWeapon] || "🔫";
+
+          ctx.font = "16px Arial";
+          ctx.fillText(icon, this.x - 8, this.y - this.radius - 12);
+        }
       }
 
-      update() {
+      update(deltaTime) {
         if (!this.active) return;
-        this.x += this.vx; this.y += this.vy;
-        const dx = this.x - centerX; const dy = this.y - centerY;
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        const dx = this.x - centerX;
+        const dy = this.y - centerY;
         const distance = Math.sqrt(dx * dx + dy * dy);
 
         if (distance + this.radius >= containerRadius) {
-          const nx = dx / distance; const ny = dy / distance;
+          const nx = dx / distance;
+          const ny = dy / distance;
           const dotProduct = this.vx * nx + this.vy * ny;
-          this.vx -= 2 * dotProduct * nx; this.vy -= 2 * dotProduct * ny;
+          this.vx -= 2 * dotProduct * nx;
+          this.vy -= 2 * dotProduct * ny;
+          this.x = centerX + nx * (containerRadius - this.radius - 1);
+          this.y = centerY + ny * (containerRadius - this.radius - 1);
+
+          if (this.isDashing) {
+            this.endDash();
+          }
+        }
+
+        if (this.isDashing) {
+          balls.forEach(other => {
+            if (other.active && other.id !== this.id) {
+              const d = Math.sqrt((other.x - this.x)**2 + (other.y - this.y)**2);
+              if (d < this.radius + other.radius) {
+                other.takeDamage(40);
+                this.target = other;
+                this.endDash();
+              }
+            }
+          });
+        }
+
+        if (this.sizeTimer > 0) {
+          this.sizeTimer -= deltaTime;
+          if (this.sizeTimer <= 0) this.radius = this.baseRadius;
+        }
+
+        if (this.speedTimer > 0) {
+          this.speedTimer -= deltaTime;
+          if (this.speedTimer <= 0) {
+            const currentAngle = Math.atan2(this.vy, this.vx);
+            this.vx = Math.cos(currentAngle) * this.baseSpeed;
+            this.vy = Math.sin(currentAngle) * this.baseSpeed;
+          }
+        }
+
+        if (this.currentWeapon) {
+          this.weaponTimer -= deltaTime;
+          if (this.weaponTimer <= 0) {
+            this.clearWeapon();
+            return;
+          }
+
+          if (!this.isDashing) {
+            if (!this.isAiming || !this.target || !this.target.active) {
+              this.findTarget();
+            } else {
+              this.aimTimer += deltaTime;
+              if (this.aimTimer >= 3) {
+                this.shootWeapon();
+                this.aimTimer = 0;
+              }
+            }
+          }
+        }
+      }
+
+      applyEffect(type) {
+        if (['knife', 'pistol', 'shotgun', 'smg', 'bow'].includes(type)) {
+          this.currentWeapon = type;
+          this.weaponTimer = 12;
+          this.aimTimer = 0;
+          this.isAiming = false;
+          if (type === 'knife') this.knifeAttempts = 3;
+        } else if (type === 'shield') {
+          this.shieldHP = 3;
+        } else if (type === 'big') {
+          this.radius = 24; this.sizeTimer = 10;
+        } else if (type === 'small') {
+          this.radius = 7; this.sizeTimer = 10;
+        } else if (type === 'fast') {
+          const angle = Math.atan2(this.vy, this.vx);
+          this.vx = Math.cos(angle) * (this.baseSpeed * 1.8);
+          this.vy = Math.sin(angle) * (this.baseSpeed * 1.8);
+          this.speedTimer = 10;
+        } else if (type === 'slow') {
+          const angle = Math.atan2(this.vy, this.vx);
+          this.vx = Math.cos(angle) * (this.baseSpeed * 0.5);
+          this.vy = Math.sin(angle) * (this.baseSpeed * 0.5);
+          this.speedTimer = 10;
+        }
+      }
+
+      findTarget() {
+        let closestDist = Infinity;
+        let found = null;
+        balls.forEach(other => {
+          if (other.active && other.id !== this.id) {
+            const d = Math.sqrt((other.x - this.x)**2 + (other.y - this.y)**2);
+            if (d < closestDist) {
+              closestDist = d;
+              found = other;
+            }
+          }
+        });
+        this.target = found;
+        this.isAiming = !!found;
+        this.aimTimer = 0;
+      }
+
+      shootWeapon() {
+        if (!this.target || !this.target.active) return;
+        const baseAngle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
+
+        if (this.currentWeapon === 'knife') {
+          this.isDashing = true;
+          const dashSpeed = this.baseSpeed * 3.5;
+          this.vx = Math.cos(baseAngle) * dashSpeed;
+          this.vy = Math.sin(baseAngle) * dashSpeed;
+          this.knifeAttempts--;
+        }
+        else if (this.currentWeapon === 'pistol') {
+          bullets.push(new Bullet(
+            this.x + Math.cos(baseAngle) * this.radius,
+            this.y + Math.sin(baseAngle) * this.radius,
+            Math.cos(baseAngle) * 8, Math.sin(baseAngle) * 8,
+            this.id, 30
+          ));
+          this.clearWeapon();
+        }
+        else if (this.currentWeapon === 'shotgun') {
+          const spreadAngles = [-0.3, -0.15, 0, 0.15, 0.3];
+          spreadAngles.forEach(offset => {
+            const angle = baseAngle + offset;
+            bullets.push(new Bullet(
+              this.x + Math.cos(angle) * this.radius,
+              this.y + Math.sin(angle) * this.radius,
+              Math.cos(angle) * 8, Math.sin(angle) * 8,
+              this.id, 35
+            ));
+          });
+          this.clearWeapon();
+        } 
+        else if (this.currentWeapon === 'bow') {
+          const arrowTypes = ['fire', 'ice', 'toxic'];
+          let arrowIndex = 0;
+
+          const arrowInterval = setInterval(() => {
+            if (!this.active || arrowIndex >= 3 || !this.target || !this.target.active) {
+              clearInterval(arrowInterval);
+              return;
+            }
+
+            const currentAngle = Math.atan2(this.target.y - this.y, this.target.x - this.x) + (Math.random() - 0.5) * 0.15;
+            arrows.push(new BouncingArrow(
+              this.x + Math.cos(currentAngle) * this.radius,
+              this.y + Math.sin(currentAngle) * this.radius,
+              Math.cos(currentAngle) * 7,
+              Math.sin(currentAngle) * 7,
+              this.id,
+              arrowTypes[arrowIndex]
+            ));
+
+            arrowIndex++;
+          }, 200);
+
+          this.clearWeapon();
+        } 
+        else if (this.currentWeapon === 'smg') {
+          let shotsFired = 0;
+          const targetBall = this.target;
+
+          const interval = setInterval(() => {
+            if (!this.active || shotsFired >= 8 || !targetBall || !targetBall.active) {
+              clearInterval(interval);
+              return;
+            }
+
+            const currentAngle = Math.atan2(targetBall.y - this.y, targetBall.x - this.x) + (Math.random() - 0.5) * 0.2;
+            bullets.push(new Bullet(
+              this.x + Math.cos(currentAngle) * this.radius,
+              this.y + Math.sin(currentAngle) * this.radius,
+              Math.cos(currentAngle) * 12, Math.sin(currentAngle) * 12,
+              this.id, 15
+            ));
+
+            shotsFired++;
+          }, 60);
+
+          this.clearWeapon();
+        }
+      }
+
+      endDash() {
+        this.isDashing = false;
+        const angle = Math.atan2(this.vy, this.vx);
+        this.vx = Math.cos(angle) * this.baseSpeed;
+        this.vy = Math.sin(angle) * this.baseSpeed;
+
+        if (this.knifeAttempts <= 0) {
+          this.clearWeapon();
+        } else {
+          this.aimTimer = 0;
+        }
+      }
+
+      clearWeapon() {
+        this.currentWeapon = null;
+        this.isAiming = false;
+        this.isDashing = false;
+        this.target = null;
+        this.knifeAttempts = 0;
+      }
+
+      takeDamage(amount) {
+        if (this.shieldHP > 0) {
+          this.shieldHP--;
+          return;
+        }
+
+        this.health -= amount;
+        if (this.health <= 0) {
+          this.health = 0;
+          this.active = false;
+        }
+      }
+    }
+
+    class Bullet {
+      constructor(x, y, vx, vy, ownerId, damage) {
+        this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+        this.ownerId = ownerId; this.damage = damage; this.active = true;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff"; ctx.fill();
+        ctx.closePath();
+      }
+      update() {
+        this.x += this.vx; this.y += this.vy;
+        const dx = this.x - centerX; const dy = this.y - centerY;
+        if (Math.sqrt(dx*dx + dy*dy) >= containerRadius) this.active = false;
+      }
+    }
+
+    class BouncingArrow {
+      constructor(x, y, vx, vy, ownerId, elementType) {
+        this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+        this.ownerId = ownerId;
+        this.elementType = elementType;
+        this.radius = 8;
+        this.active = true;
+        this.lifeTime = 5;
+        this.emojis = { fire: '🔥', ice: '🧊', toxic: '☣️' };
+      }
+
+      draw() {
+        ctx.font = "18px Arial";
+        ctx.fillText(this.emojis[this.elementType], this.x - 8, this.y + 6);
+      }
+
+      update(deltaTime) {
+        this.lifeTime -= deltaTime;
+        if (this.lifeTime <= 0) { this.active = false; return; }
+
+        this.x += this.vx; this.y += this.vy;
+
+        const dx = this.x - centerX; 
+        const dy = this.y - centerY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance + this.radius >= containerRadius) {
+          const nx = dx / distance;
+          const ny = dy / distance;
+          const dotProduct = this.vx * nx + this.vy * ny;
+          this.vx -= 2 * dotProduct * nx;
+          this.vy -= 2 * dotProduct * ny;
           this.x = centerX + nx * (containerRadius - this.radius - 1);
           this.y = centerY + ny * (containerRadius - this.radius - 1);
         }
       }
     }
 
-    function switchMode(mode) {
-      if (mode === 'online') {
-        isOnlineMode = true;
-        document.getElementById('tabOnline').classList.add('active');
-        document.getElementById('tabOffline').classList.remove('active');
-        document.getElementById('onlineForm').style.display = 'block';
-        document.getElementById('offlineForm').style.display = 'none';
-      } else {
-        isOnlineMode = false;
-        document.getElementById('tabOffline').classList.add('active');
-        document.getElementById('tabOnline').classList.remove('active');
-        document.getElementById('offlineForm').style.display = 'block';
-        document.getElementById('onlineForm').style.display = 'none';
+    class PowerUp {
+      constructor(x, y, item) {
+        this.x = x; this.y = y;
+        this.emoji = item.emoji;
+        this.type = item.type;
+        this.active = true;
+        this.lifeTime = 7;
+      }
+
+      update(deltaTime) {
+        this.lifeTime -= deltaTime;
+        if (this.lifeTime <= 0) this.active = false;
+      }
+
+      draw() {
+        if (this.lifeTime < 2 && Math.floor(Date.now() / 150) % 2 === 0) return;
+        ctx.font = "22px Arial";
+        ctx.fillText(this.emoji, this.x - 11, this.y + 8);
       }
     }
 
-    function toggleAuthMode(showRegister) {
-      document.getElementById('loginFields').style.display = showRegister ? 'none' : 'block';
-      document.getElementById('registerFields').style.display = showRegister ? 'block' : 'none';
-    }
+    function spawnPowerUp() {
+      if (powerUps.length >= 5) return;
 
-    function handleRegister() {
-      const name = document.getElementById('regUsername').value.trim();
-      const email = document.getElementById('regEmail').value.trim();
-      const pass = document.getElementById('regPassword').value.trim();
-      const room = document.getElementById('regRoomInput').value.trim();
+      const randomItem = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
+      let validPosition = false;
+      let spawnX = centerX, spawnY = centerY;
 
-      if (!name || !email || !pass || !room) {
-        alert("Completa todos los campos para registrarte.");
-        return;
-      }
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * (containerRadius - 40);
+        spawnX = centerX + Math.cos(angle) * dist;
+        spawnY = centerY + Math.sin(angle) * dist;
 
-      auth.createUserWithEmailAndPassword(email, pass)
-        .then((userCredential) => {
-          return userCredential.user.updateProfile({ displayName: name });
-        })
-        .then(() => {
-          playerName = name;
-          roomId = room.toUpperCase();
-          launchOnlineApp();
-        })
-        .catch((error) => {
-          alert("Error al registrarse: " + error.message);
-        });
-    }
-
-    function handleLogin() {
-      const email = document.getElementById('emailInput').value.trim();
-      const pass = document.getElementById('passwordInput').value.trim();
-      const room = document.getElementById('roomInput').value.trim();
-
-      if (!email || !pass || !room) {
-        alert("Ingresa correo, contraseña y sala.");
-        return;
-      }
-
-      auth.signInWithEmailAndPassword(email, pass)
-        .then((userCredential) => {
-          playerName = userCredential.user.displayName || email.split('@')[0];
-          roomId = room.toUpperCase();
-          launchOnlineApp();
-        })
-        .catch((error) => {
-          alert("Error al iniciar sesión: " + error.message);
-        });
-    }
-
-    function launchOnlineApp() {
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('appContainer').style.display = 'flex';
-      document.getElementById('roomStatus').textContent = `ONLINE: ${roomId}`;
-      document.getElementById('potText').style.display = 'block';
-      document.getElementById('bankPanel').style.display = 'block';
-      document.getElementById('onlineBetPanel').style.display = 'block';
-      document.getElementById('offlineControls').style.display = 'none';
-
-      initUI();
-      listenToRoomChanges();
-      confirmBet();
-      requestAnimationFrame(gameLoop);
-    }
-
-    function enterOffline() {
-      isOnlineMode = false;
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('appContainer').style.display = 'flex';
-      document.getElementById('roomStatus').textContent = "MODO OFFLINE";
-      document.getElementById('potText').style.display = 'none';
-      document.getElementById('bankPanel').style.display = 'none';
-      document.getElementById('onlineBetPanel').style.display = 'none';
-      document.getElementById('offlineControls').style.display = 'block';
-
-      initUI();
-      renderPlayersList();
-      validateGameStart();
-      requestAnimationFrame(gameLoop);
-    }
-
-    function addOfflineBall() {
-      const name = document.getElementById('ballNameInput').value.trim() || `Bola ${offlineBallsList.length + 1}`;
-      offlineBallsList.push({
-        name: name,
-        selectedBall: selectedFighterId,
-        bet: 0
-      });
-      document.getElementById('ballNameInput').value = `Bola ${offlineBallsList.length + 2}`;
-      renderPlayersList();
-      validateGameStart();
-    }
-
-    function clearOfflineBalls() {
-      offlineBallsList = [];
-      activeBalls = [];
-      renderPlayersList();
-      validateGameStart();
-    }
-
-    function confirmBet() {
-      if (!isOnlineMode || !playerName || !roomId) return;
-      const betVal = parseInt(document.getElementById('betAmount').value) || 100;
-
-      database.ref(`rooms/${roomId}/players/${playerName}`).set({
-        name: playerName,
-        bet: betVal,
-        selectedBall: selectedFighterId,
-        timestamp: firebase.database.ServerValue.TIMESTAMP
-      });
-    }
-
-    function listenToRoomChanges() {
-      database.ref(`rooms/${roomId}/players`).on('value', (snapshot) => {
-        const data = snapshot.val();
-        roomPlayers = [];
-        if (data) {
-          Object.values(data).forEach(p => roomPlayers.push(p));
-          roomPlayers.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-        }
-        renderPlayersList();
-        validateGameStart();
-      });
-
-      database.ref(`rooms/${roomId}/gameState`).on('value', (snapshot) => {
-        const state = snapshot.val();
-        if (state === 'PLAYING' && gameState !== 'PLAYING') {
-          gameState = 'PLAYING';
-          prepareMatch();
-        }
-      });
-    }
-
-    function renderPlayersList() {
-      const container = document.getElementById('playersSequence');
-      container.innerHTML = '';
-      const list = isOnlineMode ? roomPlayers : offlineBallsList;
-
-      if (list.length === 0) {
-        container.innerHTML = '<span style="font-size: 0.8rem; color: #666; width: 100%; text-align: center;">Sin elementos</span>';
-        return;
-      }
-
-      let totalPot = 0;
-      list.forEach((p, index) => {
-        const ballData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
-        totalPot += p.bet || 0;
-
-        const chip = document.createElement('div');
-        chip.className = 'player-chip';
-        chip.innerHTML = `
-          <span class="order-num">#${index + 1}</span>
-          <strong>${p.name}</strong>
-          <span>${ballData.emoji}</span>
-          ${isOnlineMode ? `<span style="color: #2ed573;">($${p.bet})</span>` : ''}
-        `;
-        container.appendChild(chip);
-      });
-
-      if (isOnlineMode) {
-        document.getElementById('potText').textContent = `Pozo Acumulado: $${totalPot}`;
-      }
-    }
-
-    function validateGameStart() {
-      const btn = document.getElementById('btnStart');
-
-      if (isOnlineMode) {
-        if (roomPlayers.length < 2) {
-          btn.disabled = true;
-          btn.textContent = "ESPERANDO OTRO JUGADOR...";
-          document.getElementById('statusText').textContent = "⚠️ Necesitas otro jugador en la sala.";
-          return;
-        }
-
-        const firstBet = roomPlayers[0].bet;
-        const allEqual = roomPlayers.every(p => p.bet === firstBet);
-
-        if (!allEqual) {
-          btn.disabled = true;
-          btn.textContent = "APUESTAS DESIGUALES";
-          document.getElementById('statusText').textContent = `⚠️ Todas las apuestas deben ser de $${firstBet}.`;
-        } else {
-          btn.disabled = false;
-          btn.textContent = "¡INICIAR PELEA!";
-          document.getElementById('statusText').textContent = "✅ ¡Listos para iniciar!";
-        }
-      } else {
-        if (offlineBallsList.length < 2) {
-          btn.disabled = true;
-          btn.textContent = "AÑADE AL MENOS 2 BOLAS";
-          document.getElementById('statusText').textContent = "⚠️ Agrega 2 o más bolas para comenzar.";
-        } else {
-          btn.disabled = false;
-          btn.textContent = "¡INICIAR PELEA OFFLINE!";
-          document.getElementById('statusText').textContent = "✅ Bolas listas para pelear.";
+        const tooClose = powerUps.some(p => Math.sqrt((p.x - spawnX)**2 + (p.y - spawnY)**2) < 40);
+        if (!tooClose) {
+          validPosition = true;
+          break;
         }
       }
-    }
 
-    function startGame() {
-      if (isOnlineMode) {
-        database.ref(`rooms/${roomId}/gameState`).set('PLAYING');
-      } else {
-        gameState = 'PLAYING';
-        prepareMatch();
+      if (validPosition || powerUps.length === 0) {
+        powerUps.push(new PowerUp(spawnX, spawnY, randomItem));
       }
     }
 
-    function prepareMatch() {
-      activeBalls = [];
-      const list = isOnlineMode ? roomPlayers : offlineBallsList;
-      const totalPlayers = list.length;
+    function setMode(count) {
+      if (gameState !== 'LOBBY') return;
+      
+      totalBallsCount = count;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById(`mode-${count}`).classList.add('selected');
 
-      list.forEach((p, index) => {
-        const colorData = COLOR_PALETTE[p.selectedBall] || COLOR_PALETTE[0];
-        const angleStep = (Math.PI * 2) / totalPlayers;
-        const spawnAngle = index * angleStep;
-
-        activeBalls.push(new Ball(p.selectedBall, p.name, colorData, p.bet, spawnAngle));
-      });
-      document.getElementById('statusText').textContent = "⚔️ ¡Pelea en curso!";
+      document.getElementById('multiplierText').textContent = `x${count}`;
+      initLobbyUI();
     }
 
-    function endMatch(winner) {
-      gameState = 'FINISHED';
-
-      if (isOnlineMode) {
-        const totalPot = activeBalls.reduce((acc, b) => acc + b.bet, 0);
-        if (winner.ownerName === playerName) {
-          userBank += totalPot - winner.bet;
-          document.getElementById('statusText').textContent = `🏆 ¡GANASTE $${totalPot}!`;
-        } else {
-          userBank -= winner.bet;
-          document.getElementById('statusText').textContent = `💀 Ganó ${winner.ownerName}. Perdiste $${winner.bet}`;
-        }
-        document.getElementById('userBank').textContent = userBank;
-
-        setTimeout(() => {
-          gameState = 'LOBBY';
-          database.ref(`rooms/${roomId}/gameState`).set('LOBBY');
-          document.getElementById('statusText').textContent = "Esperando apuestas...";
-        }, 5000);
-      } else {
-        document.getElementById('statusText').textContent = `🏆 ¡Ganó ${winner.ownerName}!`;
-        setTimeout(() => {
-          gameState = 'LOBBY';
-          document.getElementById('statusText').textContent = "Añade bolas e inicia la pelea...";
-        }, 4000);
-      }
-    }
-
-    function selectFighter(index) {
-      selectedFighterId = index;
-      document.querySelectorAll('.fighter-card').forEach(c => c.classList.remove('selected'));
-      const activeCard = document.getElementById(`fighter-${index}`);
-      if (activeCard) activeCard.classList.add('selected');
-      if (isOnlineMode) confirmBet();
-    }
-
-    function initUI() {
+    function initLobbyUI() {
       const grid = document.getElementById('fightersGrid');
       grid.innerHTML = '';
-      COLOR_PALETTE.forEach((color, index) => {
+      balls = [];
+
+      for (let i = 0; i < totalBallsCount; i++) {
+        const colorData = COLOR_PALETTE[i];
+        const ball = new Ball(i, colorData);
+        balls.push(ball);
+
         const card = document.createElement('div');
-        card.className = `fighter-card ${index === 0 ? 'selected' : ''}`;
-        card.id = `fighter-${index}`;
-        card.onclick = () => selectFighter(index);
-        card.innerHTML = `<div class="color-circle" style="background: ${color.hex}"></div><small>${color.name}</small>`;
+        card.className = 'fighter-card';
+        card.id = `fighter-${i}`;
+        card.onclick = () => selectFighter(i);
+        card.innerHTML = `
+          <div class="color-circle" style="background: ${colorData.hex}"></div>
+          <small>${colorData.name}</small>
+        `;
         grid.appendChild(card);
-      });
+      }
+
+      selectFighter(0);
     }
 
-    function gameLoop() {
+    function selectFighter(id) {
+      if (gameState !== 'LOBBY') return;
+      selectedFighterId = id;
+      document.querySelectorAll('.fighter-card').forEach(c => c.classList.remove('selected'));
+      const activeCard = document.getElementById(`fighter-${id}`);
+      if (activeCard) activeCard.classList.add('selected');
+    }
+
+    function confirmReady() {
+      if (gameState !== 'LOBBY') return;
+
+      const betInput = document.getElementById('betAmount');
+      const amount = parseInt(betInput.value);
+
+      if (isNaN(amount) || amount <= 0 || amount > userBank) {
+        alert("Ingresa un monto de apuesta válido.");
+        return;
+      }
+
+      currentBet = amount;
+      userBank -= currentBet;
+      document.getElementById('userBank').textContent = userBank;
+
+      gameState = 'PLAYING';
+      document.getElementById('btnStart').disabled = true;
+      document.getElementById('statusText').textContent = "⚔️ ¡Pelea en progreso!";
+    }
+
+    let lastTime = 0;
+    let powerUpTimer = 0;
+
+    function gameLoop(timeStamp) {
+      const deltaTime = (timeStamp - lastTime) / 1000 || 0;
+      lastTime = timeStamp;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
       ctx.beginPath();
       ctx.arc(centerX, centerY, containerRadius, 0, Math.PI * 2);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke();
       ctx.fillStyle = '#14141e'; ctx.fill();
 
       if (gameState === 'PLAYING') {
-        activeBalls.forEach(ball => ball.update());
-
-        for (let i = 0; i < activeBalls.length; i++) {
-          for (let j = i + 1; j < activeBalls.length; j++) {
-            const b1 = activeBalls[i]; const b2 = activeBalls[j];
-            if (!b1.active || !b2.active) continue;
-
-            const dx = b2.x - b1.x; const dy = b2.y - b1.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist < b1.radius + b2.radius) {
-              b1.health -= 2; b2.health -= 2;
-              if (b1.health <= 0) b1.active = false;
-              if (b2.health <= 0) b2.active = false;
-              b1.vx *= -1; b1.vy *= -1;
-              b2.vx *= -1; b2.vy *= -1;
-            }
-          }
+        powerUpTimer += deltaTime;
+        if (powerUpTimer >= 3.0) {
+          spawnPowerUp();
+          powerUpTimer = 0;
         }
 
-        const survivors = activeBalls.filter(b => b.active);
-        if (survivors.length === 1 && activeBalls.length > 1) {
-          endMatch(survivors[0]);
+        powerUps.forEach(p => p.update(deltaTime));
+
+        powerUps = powerUps.filter(p => p.active);
+        bullets = bullets.filter(b => b.active);
+        arrows = arrows.filter(a => a.active);
+
+        bullets.forEach(b => {
+          b.update();
+          balls.forEach(ball => {
+            if (ball.active && ball.id !== b.ownerId) {
+              const d = Math.sqrt((b.x - ball.x)**2 + (b.y - ball.y)**2);
+              if (d < ball.radius + 4) {
+                ball.takeDamage(b.damage);
+                b.active = false;
+              }
+            }
+          });
+        });
+
+        arrows.forEach(a => {
+          a.update(deltaTime);
+          balls.forEach(ball => {
+            if (ball.active && ball.id !== a.ownerId) {
+              const d = Math.sqrt((a.x - ball.x)**2 + (a.y - ball.y)**2);
+              if (d < ball.radius + a.radius) {
+                ball.takeDamage(35);
+                a.active = false;
+              }
+            }
+          });
+        });
+
+        let activeBalls = balls.filter(b => b.active);
+
+        balls.forEach(ball => {
+          ball.update(deltaTime);
+          
+          powerUps.forEach(p => {
+            const d = Math.sqrt((ball.x - p.x)**2 + (p.y - ball.y)**2);
+            if (d < ball.radius + 15) {
+              ball.applyEffect(p.type);
+              p.active = false;
+            }
+          });
+        });
+
+        if (activeBalls.length <= 1) {
+          endGame(activeBalls[0]);
         }
       }
 
-      activeBalls.forEach(ball => ball.draw());
+      powerUps.forEach(p => p.draw());
+      bullets.forEach(b => b.draw());
+      arrows.forEach(a => a.draw());
+      balls.forEach(b => b.draw());
+
       requestAnimationFrame(gameLoop);
     }
+
+    function endGame(winnerBall) {
+      gameState = 'GAMEOVER';
+      const statusText = document.getElementById('statusText');
+
+      if (winnerBall) {
+        if (winnerBall.id === selectedFighterId) {
+          const prize = currentBet * totalBallsCount;
+          userBank += prize;
+          statusText.innerHTML = `🎉 ¡GANASTE! La bola ${winnerBall.name} sobrevivió. Ganaste +$${prize}`;
+        } else {
+          statusText.innerHTML = `❌ Perdiste. Ganó la bola ${winnerBall.name}.`;
+        }
+      } else {
+        statusText.innerHTML = "💀 ¡Empate! Ninguna bola sobrevivió.";
+      }
+
+      document.getElementById('userBank').textContent = userBank;
+
+      setTimeout(() => {
+        resetLobby();
+      }, 4000);
+    }
+
+    function resetLobby() {
+      gameState = 'LOBBY';
+      powerUps = [];
+      bullets = [];
+      arrows = [];
+      document.getElementById('btnStart').disabled = false;
+      document.getElementById('statusText').textContent = "Elige otra bola y haz tu apuesta.";
+      
+      balls.forEach(b => {
+        b.active = true;
+        b.health = 100;
+        b.resetPosition();
+      });
+    }
+
+    initLobbyUI();
+    requestAnimationFrame(gameLoop);
   </script>
 </body>
 </html>
